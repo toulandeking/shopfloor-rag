@@ -1,0 +1,5 @@
+code,category,severity,description,required_sop,owner,response_minutes
+D-204,焊接,A,连锡（桥接）,SOP-QA-005,质量工程师,30
+D-311,贴装,B,元件偏移,SOP-QA-005,工艺工程师,60
+D-402,印刷,B,锡膏印刷不良,SOP-QA-005,质量工程师,30
+D-501,来料,C,来料外观异常,SOP-QA-005,质量工程师,60
