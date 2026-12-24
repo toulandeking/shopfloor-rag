@@ -116,6 +116,13 @@ v0 先做向量检索，理解最小闭环；之后再加入 BM25 + RRF 和 rera
 
 如果这些问题能用自己的话讲清楚，才算真正学会了这一层。
 
+## 11. M0 后记：数据划分
+
+- 8 份文档不划分 train/test，全部进入检索语料；
+- 问题集才是 dev/holdout 划分：7 个 dev、3 个 holdout（q003、q008、q010）；
+- 版本不是数据集划分，而是 `status` / `effective_date` 的过滤维度；默认 active，版本对比才取 archived；
+- 详细记录见 [M0 数据划分与评测边界](01-m0-data-and-eval-split.md)。
+
 ## 术语小抄
 
 | 术语 | 含义 |
@@ -136,3 +143,4 @@ v0 先做向量检索，理解最小闭环；之后再加入 BM25 + RRF 和 rera
 - [DeepSeek API 文档](https://api-docs.deepseek.com/)
 - [BGE / FlagEmbedding](https://github.com/FlagOpen/FlagEmbedding)
 - [项目任务书](../任务书.md)
+- [M0 数据划分与评测边界](01-m0-data-and-eval-split.md)

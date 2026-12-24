@@ -6,7 +6,7 @@
 | 日期 | 2026-12-24 |
 | 阶段 | M0 初始数据 |
 | 内容 | 8 份合成文档 + 2 张结构化表 + 10 个初始问题 |
-| 关联 | [项目任务书](任务书.md)、[RAG 学习笔记 00](notes/00-rag-mental-model.md) |
+| 关联 | [项目任务书](任务书.md)、[RAG 学习笔记 00](notes/00-rag-mental-model.md)、[M0 数据划分笔记](notes/01-m0-data-and-eval-split.md) |
 
 ## 1. 目的
 
