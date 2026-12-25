@@ -1,0 +1,23 @@
+{
+  "name": "shopfloor-rag",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A learning project for building a RAG assistant over synthetic manufacturing SOPs.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/ingest.test.ts",
+    "chunks": "node src/ingest/cli.ts",
+    "spike:bge": "node scripts/bge-spike.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "dotenv": "^18.0.10",
+    "gray-matter": "^4.0.3",
+    "openai": "^7.82.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

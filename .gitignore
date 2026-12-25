@@ -13,7 +13,12 @@ Thumbs.db
 
 models/
 .cache/
+data/index/
+.npm-cache/
+.pnpm-store/
 qdrant_storage/
+*.onnx
+*.gguf
 *.db
 *.sqlite
 *.sqlite3

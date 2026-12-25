@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M0 已完成**。代码尚未开始。
+> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分和 ingest 测试已完成；本地 BGE 模型下载仍待外部网络环境完成。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,7 +25,8 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、2 篇学习笔记。
+- 1 份项目任务书、1 份数据规范、2 篇学习笔记；
+- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分和 ingest 测试。
 
 ## 文档
 
@@ -42,15 +43,43 @@
 - 文档带版本、生效日期和状态，故意包含旧版 SOP、作废通知、无答案问题和工具题；
 - 合成数据不包含任何公司或客户资料。
 
+## M1 进度
+
+- [x] Node.js + TypeScript 工程骨架
+- [x] YAML frontmatter 解析与文档元数据校验
+- [x] 标题感知切分，保留 `doc_id@version`、`section_path` 和章节编号
+- [x] ingest 测试（Node 内置 `node:test`）
+- [ ] 本地 BGE 模型加载与 embedding
+- [ ] 内存 cosine 向量检索
+- [ ] DeepSeek 生成与引用
+- [ ] dev 7 题基线
+
+## 运行
+
+```powershell
+npm install
+npm run typecheck
+npm run chunks
+npm test
+```
+
+首次运行 `npm run spike:bge` 会下载本地 BGE 模型到 `models/`（已被 Git 忽略），需要能访问 Hugging Face 或镜像：
+
+```powershell
+npm run spike:bge
+```
+
+如果 Hugging Face 不可达，可在 `.env` 或终端设置 `HF_ENDPOINT` 指向可用镜像。
+
 ## 下一步
 
-进入 M1：解析、切分、本地 BGE embedding、内存向量检索、DeepSeek 生成和第一版带引用回答。先用 dev 集 7 题做基线，holdout 3 题保持冻结。
+完成本地 BGE 模型加载和 embedding 后，继续实现内存向量检索、DeepSeek 生成、引用和 dev 7 题基线。holdout 3 题继续保持冻结。
 
 ## 安全
 
 - 不提交 API key；
 - `.env` 已在 `.gitignore` 中排除；
-- 仓库只保留 `.env.example`（代码阶段再添加）；
+- 仓库只保留 `.env.example`；
 - 日志、截图和演示中也不出现 key。
 
 ## License
