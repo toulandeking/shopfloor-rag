@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分和 ingest 测试已完成；本地 BGE 模型下载仍待外部网络环境完成。
+> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分和 ingest 测试已完成；本地 BGE 模型已下载并验证（512 维，cosine 0.8613）。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -49,7 +49,7 @@
 - [x] YAML frontmatter 解析与文档元数据校验
 - [x] 标题感知切分，保留 `doc_id@version`、`section_path` 和章节编号
 - [x] ingest 测试（Node 内置 `node:test`）
-- [ ] 本地 BGE 模型加载与 embedding
+- [x] 本地 BGE 模型下载与加载（spike 已验证：512 维，cosine 0.8613）
 - [ ] 内存 cosine 向量检索
 - [ ] DeepSeek 生成与引用
 - [ ] dev 7 题基线
@@ -73,7 +73,7 @@ npm run spike:bge
 
 ## 下一步
 
-完成本地 BGE 模型加载和 embedding 后，继续实现内存向量检索、DeepSeek 生成、引用和 dev 7 题基线。holdout 3 题继续保持冻结。
+把本地 BGE 封装成 embedding provider，实现内存 cosine 向量检索；之后再做 DeepSeek 生成、引用和 dev 7 题基线。holdout 3 题继续保持冻结。
 
 ## 安全
 
