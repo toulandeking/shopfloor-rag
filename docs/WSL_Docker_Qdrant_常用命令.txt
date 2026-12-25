@@ -1,0 +1,194 @@
+WSL / Docker / Qdrant 常用命令
+更新时间：2026-12-25
+项目：shopfloor-rag
+环境：Windows + WSL2 + Docker Desktop + Qdrant + Node 24
+
+============================================================
+0. 先看这几个路径
+============================================================
+
+WSL 配置文件（不是放在项目里的文件）：
+%USERPROFILE%\.wslconfig
+（PowerShell 中是 $HOME\.wslconfig）
+
+打开它：
+notepad "$HOME\.wslconfig"
+
+修改后让它生效：
+wsl --shutdown
+
+注意：不要把文件保存成 .wslconfig.txt，WSL 不会读取 .txt。
+
+本项目目录：
+仓库根目录（shopfloor-rag）
+
+============================================================
+1. WSL 常用命令
+============================================================
+
+wsl --status
+wsl -l -v
+wsl --version
+wsl -d Ubuntu-22.04
+wsl -d Ubuntu-22.04 -- uname -a
+wsl --shutdown
+wsl --update
+wsl --set-default-version 2
+
+管理员 PowerShell 才需要的命令：
+Get-Service WslService
+Set-Service -Name WslService -StartupType Automatic
+Start-Service WslService
+Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform
+Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
+bcdedit /set hypervisorlaunchtype auto
+
+说明：
+- wsl --shutdown 会关闭 WSL 虚拟机，也会停止正在运行的 Docker/WSL 服务。
+- 游戏前建议关闭 Docker Desktop，再执行 wsl --shutdown。
+- Ubuntu-22.04 已经是 WSL2，不需要重复安装。
+
+============================================================
+2. .wslconfig 推荐内容
+============================================================
+
+适合 16GB 内存、平时也玩游戏：
+
+[wsl2]
+networkingMode=mirrored
+processors=2
+memory=4GB
+swap=2GB
+
+修改后：
+wsl --shutdown
+
+说明：
+- processors=2：WSL 最多使用 2 个逻辑 CPU。
+- memory=4GB：WSL 内存上限是 4GB，不是开机就占用 4GB。
+- swap=2GB：内存不够时才用磁盘 swap。
+- 如果 Docker/Qdrant 无法从 Windows 访问 localhost:6333，可以先删除 networkingMode=mirrored 这一行，保存后执行 wsl --shutdown 再试。
+- 做 RAG 项目时再启动 Docker Desktop；玩游戏时不要同时开着 Docker/WSL。
+
+============================================================
+3. Docker Desktop 常用命令
+============================================================
+
+先启动 Docker Desktop；Docker 没启动时命令会报错。
+
+docker --version
+docker info
+docker run hello-world
+
+查看：
+docker ps
+docker ps -a
+docker images
+docker logs -f qdrant
+docker volume ls
+
+启停：
+docker start qdrant
+docker stop qdrant
+docker restart qdrant
+
+删除：
+docker rm -f qdrant
+
+Docker Compose：
+docker compose up -d
+docker compose down
+docker compose logs -f
+
+============================================================
+4. Qdrant 常用命令
+============================================================
+
+第一次创建并启动：
+docker run -d --name qdrant -p 6333:6333 -p 6334:6334 -v qdrant_storage:/qdrant/storage qdrant/qdrant
+
+以后使用已经存在的容器：
+docker start qdrant
+
+停止：
+docker stop qdrant
+
+看日志：
+docker logs -f qdrant
+
+检查 HTTP 服务：
+Invoke-WebRequest http://localhost:6333/collections
+
+浏览器打开 Dashboard：
+http://localhost:6333/dashboard
+
+重建容器（不删除 Qdrant 数据卷）：
+docker rm -f qdrant
+docker run -d --name qdrant -p 6333:6333 -p 6334:6334 -v qdrant_storage:/qdrant/storage qdrant/qdrant
+
+删除 Qdrant 数据卷（谨慎，数据会消失）：
+docker volume rm qdrant_storage
+
+说明：
+- 6333：HTTP/REST API 和 Dashboard。
+- 6334：gRPC。
+- 容器名：qdrant。
+- 数据卷：qdrant_storage。
+- 删容器不等于删数据卷。
+
+============================================================
+5. 项目常用命令
+============================================================
+
+cd "<你的项目根目录>"
+
+npm.cmd run typecheck
+npm.cmd run chunks
+npm.cmd test
+
+npm.cmd run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
+npm.cmd run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
+
+npm.cmd run eval:dev:retrieval
+npm.cmd run eval:dev
+
+说明：
+- npm.cmd 是为了避免 PowerShell 执行策略拦截 npm.ps1。
+- .env 已放在项目根目录，不要提交或发给别人。
+- ask 和 eval:dev 需要外网和 DeepSeek API key。
+- M2 完成后会增加索引构建相关命令（index:build 等）。
+
+============================================================
+6. 玩游戏前的清理顺序
+============================================================
+
+docker stop qdrant
+# 退出 Docker Desktop
+wsl --shutdown
+
+建议关闭 Docker Desktop 的“开机自启动”。
+16GB 内存玩游戏时，不要同时运行 Docker Desktop 和 Qdrant。
+
+============================================================
+7. 常见故障
+============================================================
+
+WSL 报“当前计算机配置不支持 WSL2”：
+- 确认 VirtualMachinePlatform 已启用；
+- 确认 BIOS 中 Intel VT-x / AMD SVM 已启用；
+- 必要时管理员执行 bcdedit /set hypervisorlaunchtype auto，然后重启。
+
+WSL 报 WslService 错误：
+Get-Service WslService
+
+Docker 命令报 pipe / daemon 错误：
+- 先启动 Docker Desktop；
+- 再运行 docker version。
+
+Qdrant localhost 访问失败：
+- 先看 docker ps，确认 qdrant 是 Up 状态；
+- docker logs -f qdrant 看日志；
+- 确认端口 6333 没有被别的程序占用；
+- 如果仍失败，尝试删除 .wslconfig 的 networkingMode=mirrored，执行 wsl --shutdown 后再启动 Docker。
+
+============================================================

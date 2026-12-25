@@ -37,6 +37,7 @@
 - [RAG 学习笔记 02：M1 最小 RAG 基线](docs/notes/02-m1-baseline.md)
 - [初始问题集](eval/questions.jsonl)
 - [M1 dev 基线结果](eval/results/m1-dev.jsonl)
+- [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
 
