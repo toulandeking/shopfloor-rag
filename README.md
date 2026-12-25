@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding、内存 cosine 检索和 DeepSeek 生成代码已完成；生成代码的 mock 测试通过，等待真实 API key 验证。
+> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding、内存 cosine 检索和 DeepSeek 生成代码已完成；首次真实调用成功，但暴露了证据上下文缺少文档元数据的问题，已修复，等待复跑确认。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -50,9 +50,9 @@
 - [x] 标题感知切分，保留 `doc_id@version`、`section_path` 和章节编号
 - [x] ingest 测试（Node 内置 `node:test`）
 - [x] 本地 BGE 模型下载与加载（spike 已验证：512 维，cosine 0.8613）
-- [x] BGE tokenizer 长度检查：53 个 chunk，最大 345 tokens（< 512）
+- [x] BGE tokenizer 长度检查：53 个 chunk，最大 391 tokens（< 512）
 - [x] 内存 cosine 向量检索（top-5）
-- [ ] DeepSeek 生成与引用（代码和 mock 测试已完成，等待真实 API key 验证）
+- [ ] DeepSeek 生成与引用（真实调用成功、引用格式正常；已修复首次输出的 metadata 上下文缺失，待复跑确认）
 - [ ] dev 7 题基线
 
 ## 运行
@@ -88,7 +88,7 @@ npm run spike:bge
 
 ## 下一步
 
-填入 DeepSeek API key 后，先用一个问题验证 `npm run ask` 能返回带引用的答案；验证通过后用 dev 7 题跑第一版基线。holdout 3 题继续保持冻结。
+复跑 `npm run ask` 验证 metadata 上下文修复；然后再用 dev 7 题跑第一版基线。holdout 3 题继续保持冻结。
 
 ## 安全
 

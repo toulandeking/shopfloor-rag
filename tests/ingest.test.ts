@@ -71,6 +71,17 @@ describe("heading-aware chunking", () => {
     assert.deepEqual(oversized, []);
   });
 
+  it("includes applicability metadata in embedding text", () => {
+    const chunk = chunks.find(
+      (candidate) =>
+        candidate.doc_key === "SOP-EQ-001@v1.2" &&
+        candidate.section_ref === "4.3",
+    );
+    assert.ok(chunk);
+    assert.ok(chunk.embedding_text.includes("equipment_model: SMT-A301"));
+    assert.ok(chunk.embedding_text.includes("title: 吸嘴更换操作规范"));
+  });
+
   it("uses the parent section in H3 chunk paths", () => {
     const chunk = chunks.find(
       (candidate) =>

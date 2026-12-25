@@ -12,15 +12,21 @@ export const SYSTEM_PROMPT = `你是一个制造现场设备与质量 SOP 的证
 3. 如果资料不足以回答问题，请明确回答“资料不足，无法回答”，不要猜测。
 4. 如果多个来源给出冲突信息，请指出冲突，并分别引用来源。
 5. 不要输出资料中没有的数值、参数、代码或升级对象。
-6. 用中文回答，先给结论，再给必要步骤或依据。`;
+6. 资料块中的 title、equipment_model、line 等元数据也是证据的一部分；判断设备适用范围时必须结合这些字段，不要只因为正文没有重复设备型号就断言资料没有该信息。
+7. 用中文回答，先给结论，再给必要步骤或依据。`;
 
 export function formatEvidence(results: RetrievedChunk[]): string {
   return results
     .map(({ sourceId, chunk }) =>
       [
         `[SOURCE: ${sourceId}]`,
+        `title: ${chunk.title}`,
         `status: ${chunk.status}`,
         `version: ${chunk.version}`,
+        `effective_date: ${chunk.effective_date}`,
+        `equipment_model: ${chunk.equipment_model}`,
+        `line: ${chunk.line}`,
+        `plant: ${chunk.plant}`,
         `section: ${chunk.section_path.join(" > ")}`,
         "text:",
         chunk.text,

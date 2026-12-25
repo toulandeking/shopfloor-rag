@@ -26,7 +26,9 @@ describe("RAG prompt construction", () => {
   it("formats an evidence block with source, status and section", () => {
     const evidence = formatEvidence([source]);
     assert.ok(evidence.includes("[SOURCE: SOP-EQ-001@v1.2#4.3]"));
+    assert.ok(evidence.includes("title: 吸嘴更换操作规范"));
     assert.ok(evidence.includes("status: active"));
+    assert.ok(evidence.includes("equipment_model: SMT-A301"));
     assert.ok(evidence.includes("section: 4. 作业步骤 > 4.3 扭矩设定"));
     assert.ok(evidence.includes("0.45 N·m"));
   });
