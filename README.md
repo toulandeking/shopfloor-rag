@@ -44,7 +44,7 @@
 
 ## 下一步
 
-进入 M1：解析、切分、本地 BGE embedding、内存向量检索、DeepSeek 生成和第一版带引用回答。
+进入 M1：解析、切分、本地 BGE embedding、内存向量检索、DeepSeek 生成和第一版带引用回答。先用 dev 集 7 题做基线，holdout 3 题保持冻结。
 
 ## 安全
 
