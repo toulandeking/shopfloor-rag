@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 接近完成**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding、内存 cosine 检索、DeepSeek 生成与引用已真实跑通；metadata 上下文修复已复跑确认。正在等待完整 dev 7 题生成基线。
+> 当前阶段：**M1 已完成**（2026-12-25）；M2 尚未开始。8 份合成文档、本地 BGE、内存 top-5 检索、DeepSeek 生成、引用和 dev 7 题基线均已跑通。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,7 +25,7 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、2 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、3 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner。
 
 ## 文档
@@ -34,7 +34,9 @@
 - [数据规范](docs/data-spec.md)
 - [RAG 学习笔记 00](docs/notes/00-rag-mental-model.md)
 - [RAG 学习笔记 01：M0 数据划分与评测边界](docs/notes/01-m0-data-and-eval-split.md)
+- [RAG 学习笔记 02：M1 最小 RAG 基线](docs/notes/02-m1-baseline.md)
 - [初始问题集](eval/questions.jsonl)
+- [M1 dev 基线结果](eval/results/m1-dev.jsonl)
 
 ## 数据说明
 
@@ -54,8 +56,8 @@
 - [x] 内存 cosine 向量检索（top-5）
 - [x] DeepSeek 生成与引用（真实 API 验证通过；metadata 上下文修复已复跑确认）
 - [x] dev 检索基线（retrieval-only：hit@5 = 5/6，q009 需要工具，预期未命中）
-- [ ] dev 7 题完整生成基线
-- [ ] M1 实验记录
+- [x] dev 7 题完整生成基线（6/7 人工检查通过；q009 需要工具，属于预期失败）
+- [x] M1 实验记录
 
 ## 运行
 
@@ -80,7 +82,7 @@ DEEPSEEK_MODEL=deepseek-flash
 
 `.env` 已被 Git 忽略，不要提交它，也不要把 key 发到聊天、截图或日志里。当前 DSH 执行环境访问外网受限；真实 API 调用请在能访问 DeepSeek 的普通终端里运行。
 
-M1 检索基线暂不做版本过滤，因此同一问题可能同时召回 `SOP-EQ-001@v1.1` 和 `v1.2`；这是 M2 要修复的已知问题。
+M1 检索基线不做版本过滤，因此同一问题可能同时召回 `SOP-EQ-001@v1.1` 和 `v1.2`；这是 M2 要修复的已知问题。
 
 首次运行 `npm run spike:bge` 会下载本地 BGE 模型到 `models/`（已被 Git 忽略），需要能访问 Hugging Face 或镜像：
 
@@ -92,7 +94,7 @@ npm run spike:bge
 
 ## 下一步
 
-运行 `npm run eval:dev` 跑 dev 7 题完整生成基线（需要 API key 和外网）；完成后检查结果并写 M1 实验记录。holdout 3 题继续保持冻结。
+进入 M2：把检索迁移到 Qdrant，加入 `status` / 版本元数据过滤，默认只取 `active`；版本比较类问题显式取 archived。holdout 3 题继续保持冻结。
 
 ## 安全
 
