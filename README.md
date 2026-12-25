@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding、内存 cosine 检索和 DeepSeek 生成代码已完成；首次真实调用成功，但暴露了证据上下文缺少文档元数据的问题，已修复，等待复跑确认。
+> 当前阶段：**M1 接近完成**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding、内存 cosine 检索、DeepSeek 生成与引用已真实跑通；metadata 上下文修复已复跑确认。正在等待完整 dev 7 题生成基线。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -26,7 +26,7 @@
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
 - 1 份项目任务书、1 份数据规范、2 篇学习笔记；
-- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端和 `ask` CLI。
+- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner。
 
 ## 文档
 
@@ -52,8 +52,10 @@
 - [x] 本地 BGE 模型下载与加载（spike 已验证：512 维，cosine 0.8613）
 - [x] BGE tokenizer 长度检查：53 个 chunk，最大 391 tokens（< 512）
 - [x] 内存 cosine 向量检索（top-5）
-- [ ] DeepSeek 生成与引用（真实调用成功、引用格式正常；已修复首次输出的 metadata 上下文缺失，待复跑确认）
-- [ ] dev 7 题基线
+- [x] DeepSeek 生成与引用（真实 API 验证通过；metadata 上下文修复已复跑确认）
+- [x] dev 检索基线（retrieval-only：hit@5 = 5/6，q009 需要工具，预期未命中）
+- [ ] dev 7 题完整生成基线
+- [ ] M1 实验记录
 
 ## 运行
 
@@ -64,6 +66,8 @@ npm run chunks
 npm test
 npm run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
 npm run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
+npm run eval:dev:retrieval
+npm run eval:dev
 ```
 
 `npm run ask` 需要 DeepSeek API key。请复制 `.env.example` 为 `.env`（本地已有一个 `.env` 模板），填写：
@@ -88,7 +92,7 @@ npm run spike:bge
 
 ## 下一步
 
-复跑 `npm run ask` 验证 metadata 上下文修复；然后再用 dev 7 题跑第一版基线。holdout 3 题继续保持冻结。
+运行 `npm run eval:dev` 跑 dev 7 题完整生成基线（需要 API key 和外网）；完成后检查结果并写 M1 实验记录。holdout 3 题继续保持冻结。
 
 ## 安全
 
