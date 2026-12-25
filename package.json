@@ -6,8 +6,9 @@
   "description": "A learning project for building a RAG assistant over synthetic manufacturing SOPs.",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node tests/ingest.test.ts",
+    "test": "node tests/ingest.test.ts && node tests/retrieve.test.ts",
     "chunks": "node src/ingest/cli.ts",
+    "retrieve": "node src/retrieve/cli.ts",
     "spike:bge": "node scripts/bge-spike.ts"
   },
   "dependencies": {

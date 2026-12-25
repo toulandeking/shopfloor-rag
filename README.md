@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分和 ingest 测试已完成；本地 BGE 模型已下载并验证（512 维，cosine 0.8613）。
+> 当前阶段：**M1 进行中**：项目骨架、frontmatter 解析、标题感知切分、本地 BGE embedding 和内存 cosine 检索已完成；DeepSeek 生成与引用尚未开始。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -26,7 +26,7 @@
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
 - 1 份项目任务书、1 份数据规范、2 篇学习笔记；
-- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分和 ingest 测试。
+- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding 和内存 cosine 检索。
 
 ## 文档
 
@@ -50,7 +50,8 @@
 - [x] 标题感知切分，保留 `doc_id@version`、`section_path` 和章节编号
 - [x] ingest 测试（Node 内置 `node:test`）
 - [x] 本地 BGE 模型下载与加载（spike 已验证：512 维，cosine 0.8613）
-- [ ] 内存 cosine 向量检索
+- [x] BGE tokenizer 长度检查：53 个 chunk，最大 345 tokens（< 512）
+- [x] 内存 cosine 向量检索（top-5）
 - [ ] DeepSeek 生成与引用
 - [ ] dev 7 题基线
 
@@ -61,7 +62,10 @@ npm install
 npm run typecheck
 npm run chunks
 npm test
+npm run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
 ```
+
+M1 检索基线暂不做版本过滤，因此同一问题可能同时召回 `SOP-EQ-001@v1.1` 和 `v1.2`；这是 M2 要修复的已知问题。
 
 首次运行 `npm run spike:bge` 会下载本地 BGE 模型到 `models/`（已被 Git 忽略），需要能访问 Hugging Face 或镜像：
 
@@ -73,7 +77,7 @@ npm run spike:bge
 
 ## 下一步
 
-把本地 BGE 封装成 embedding provider，实现内存 cosine 向量检索；之后再做 DeepSeek 生成、引用和 dev 7 题基线。holdout 3 题继续保持冻结。
+下一步实现 DeepSeek 生成、证据上下文和简单引用，然后用 dev 7 题跑第一版基线。holdout 3 题继续保持冻结。
 
 ## 安全
 
