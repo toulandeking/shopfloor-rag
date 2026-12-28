@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M5 进行中**（2026-12-28）；已接入只读缺陷代码/维修记录工具、工具路由、doc-id 多跳过滤、引用校验和无证据拒答守卫；待跑 M5 完整生成基线。
+> 当前阶段：**M5 已完成**（2026-12-28）；q009 已通过 `lookup_defect_code` 多跳路径，引用校验 7/7，下一步进入 M6 展示与评测。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,7 +25,7 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、6 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、7 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
 - M3 代码：默认 jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF；保留 bigram 对照；
@@ -46,6 +46,7 @@
 - [RAG 学习笔记 03：M2 Qdrant 与版本过滤](docs/notes/03-m2-qdrant-filter.md)
 - [RAG 学习笔记 04：M3 混合检索与 RRF](docs/notes/04-m3-hybrid-retrieval.md)
 - [RAG 学习笔记 05：M4 重排](docs/notes/05-m4-rerank.md)
+- [RAG 学习笔记 06：M5 工具与可靠性](docs/notes/06-m5-tools-reliability.md)
 - [M3 dev 向量检索结果](eval/results/m3-vector-dev-retrieval.jsonl)
 - [M3 jieba hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
 - [M3 jieba BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
@@ -57,6 +58,7 @@
 - [M4 dev 完整生成结果](eval/results/m4-dev.jsonl)
 - [M3 hybrid top-6 检索对照](eval/results/m3-top6-dev-retrieval.jsonl)
 - [M5 dev 检索与工具结果](eval/results/m5-dev-retrieval.jsonl)
+- [M5 dev 完整生成结果](eval/results/m5-dev.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -121,8 +123,8 @@
 - [x] 引用校验：区分有效引用与未知来源
 - [x] 无证据守卫：没有资料块和工具来源时直接拒答
 - [x] M5 dev 检索基线（hit@5 / hit@6 均为 6/6；q009 tool compliance=true）
-- [ ] M5 dev 完整生成基线
-- [ ] M5 实验记录
+- [x] M5 dev 完整生成基线（工具合规 1/1；citation validation 7/7；q007 正确拒答）
+- [x] M5 实验记录
 
 ## 运行
 
@@ -166,7 +168,7 @@ npm run spike:bge
 
 ## 下一步
 
-运行 `npm run eval:dev` 完成 M5 完整生成基线，检查 q009 的 `lookup_defect_code` trace、`defect_codes.csv#row:D-204` 引用、q007 拒答和 q001/q002 是否保持；然后写 M5 实验记录。holdout 3 题继续保持冻结。
+进入 M6：补完整问题集与评测报告、失败案例、极简 UI/演示脚本、README 与复现说明。holdout 3 题继续保持冻结。
 
 ## 安全
 
