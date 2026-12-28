@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M4 进行中**（2026-12-28）；默认策略为 **jieba hybrid-rerank**，检索 top-6 已完成，待跑 M4 完整生成基线。
+> 当前阶段：**M4 已完成**（2026-12-28）；默认策略为 **jieba hybrid-rerank**。下一步进入 M5 可靠性与工具。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,7 +25,7 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、5 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、6 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
 - M3 代码：默认 jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF；保留 bigram 对照；
@@ -44,6 +44,7 @@
 - [M2 dev 基线结果](eval/results/m2-dev.jsonl)
 - [RAG 学习笔记 03：M2 Qdrant 与版本过滤](docs/notes/03-m2-qdrant-filter.md)
 - [RAG 学习笔记 04：M3 混合检索与 RRF](docs/notes/04-m3-hybrid-retrieval.md)
+- [RAG 学习笔记 05：M4 重排](docs/notes/05-m4-rerank.md)
 - [M3 dev 向量检索结果](eval/results/m3-vector-dev-retrieval.jsonl)
 - [M3 jieba hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
 - [M3 jieba BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
@@ -52,6 +53,7 @@
 - [M3 bigram hybrid 检索对照](eval/results/m3-bigram-dev-retrieval.jsonl)
 - [M3 bigram BM25 检索对照](eval/results/m3-bigram-bm25-dev-retrieval.jsonl)
 - [M4 dev hybrid-rerank 检索结果](eval/results/m4-dev-retrieval.jsonl)
+- [M4 dev 完整生成结果](eval/results/m4-dev.jsonl)
 - [M3 hybrid top-6 检索对照](eval/results/m3-top6-dev-retrieval.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
@@ -106,8 +108,8 @@
 - [x] `hybrid-rerank` 策略：hybrid RRF top-20 → reranker top-6
 - [x] 检索结果与 rerank 字段记录：rerankScore、preRerankRank、rerankMs
 - [x] M4 dev 检索基线（hit@6 = 6/6；q009 检索命中，但回答仍缺缺陷代码表工具）
-- [ ] M4 dev 完整生成基线
-- [ ] M4 实验记录
+- [x] M4 dev 完整生成基线（答案点 7/7；q009 未调用工具，严格工具合规 6/7；生成错误 0）
+- [x] M4 实验记录
 
 ## 运行
 
@@ -150,7 +152,7 @@ npm run spike:bge
 
 ## 下一步
 
-运行 `npm run eval:dev` 完成 M4 完整生成基线，检查 q001 直接 SOP 证据、q002 版本证据和 q009 工具缺口；然后写 M4 实验记录。holdout 3 题继续保持冻结。
+进入 M5：实现缺陷代码表只读工具和工具路由，补引用校验与拒答。q009 必须走 `lookup_defect_code`，不能继续靠 SOP 示例猜答案。holdout 3 题继续保持冻结。
 
 ## 安全
 
