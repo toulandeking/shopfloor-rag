@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M3 进行中**：BM25 + Qdrant 向量 + RRF 混合检索已实现，bigram 分词已接入；待 M3 完整生成基线和 jieba 对比。
+> 当前阶段：**M3 进行中**：BM25 + Qdrant 向量 + RRF（bigram）已完成并跑完 dev 完整生成基线；待 jieba 分词对比。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -45,6 +45,7 @@
 - [M3 dev 向量检索结果](eval/results/m3-vector-dev-retrieval.jsonl)
 - [M3 dev BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
 - [M3 dev hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
+- [M3 dev bigram 完整生成结果](eval/results/m3-dev.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -86,7 +87,7 @@
 - [x] vector / bm25 / hybrid 策略
 - [x] RRF 融合
 - [x] M3 dev 检索基线：vector 5/6、BM25 6/6、hybrid 5/6
-- [ ] M3 dev 完整生成基线
+- [x] M3 dev 完整生成基线（6/7 人工检查通过；q009 预期失败）
 - [ ] jieba tokenizer 对比
 - [ ] M3 实验记录
 
@@ -128,7 +129,7 @@ npm run spike:bge
 
 ## 下一步
 
-运行 `npm run eval:dev` 完成 M3 hybrid 完整生成基线；随后做 jieba 与 bigram 的对照实验。holdout 3 题继续保持冻结。
+下一步做 jieba 与 bigram 的 tokenizer 对照实验；确认默认分词方案后写 M3 实验记录。holdout 3 题继续保持冻结。
 
 ## 安全
 
