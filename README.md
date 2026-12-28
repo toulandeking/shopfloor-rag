@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M1 已完成**（2026-12-25）；M2 尚未开始。8 份合成文档、本地 BGE、内存 top-5 检索、DeepSeek 生成、引用和 dev 7 题基线均已跑通。
+> 当前阶段：**M2 进行中**：53 个 chunk 的 BGE 向量已写入本地 Qdrant collection `shopfloor_chunks`，下一步实现 current/history 检索过滤。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -26,7 +26,8 @@
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
 - 1 份项目任务书、1 份数据规范、3 篇学习笔记；
-- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner。
+- M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
+- M2 进展：Qdrant client、`index:build`，53 个点已入库。
 
 ## 文档
 
@@ -60,12 +61,22 @@
 - [x] dev 7 题完整生成基线（6/7 人工检查通过；q009 需要工具，属于预期失败）
 - [x] M1 实验记录
 
+## M2 进度
+
+- [x] 安装 `@qdrant/js-client-rest` 并连接本地 Qdrant
+- [x] `npm run index:build`：8 篇文档、53 个 chunk、512 维写入 `shopfloor_chunks`
+- [x] 创建 payload 索引：status、doc_id、version、equipment_model、line、effective_ts
+- [ ] current / history 检索与查询模式
+- [ ] Qdrant 检索替换内存 cosine，并保留 M1 结果
+- [ ] M2 dev 基线
+
 ## 运行
 
 ```powershell
 npm install
 npm run typecheck
 npm run chunks
+npm run index:build
 npm test
 npm run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
 npm run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
