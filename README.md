@@ -150,6 +150,8 @@
 ```powershell
 docker start qdrant
 npm install
+# 如果受限环境的 npm 生命周期脚本失败，可改用：
+# npm install --ignore-scripts
 npm run typecheck
 npm run chunks
 npm run index:build

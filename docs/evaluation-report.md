@@ -205,6 +205,15 @@ eval/results/m6-all.jsonl
 
 模型和本地数据不提交；关键是代码、eval questions、README 和评测结果。
 
+已执行的干净导出验证（2026-12-28）：
+
+- 从当前 HEAD 用 `git archive` 导出；
+- `npm ci --ignore-scripts`；
+- `npm run typecheck`；
+- `npm test`。
+
+以上均通过。完整的 `eval:final` 没有在干净导出目录中重跑，因为它还需要本地 `.env`、运行中的 Qdrant 和模型缓存；这些是外部环境依赖，不应提交到仓库。
+
 ## 8. 演示
 
 - 演示命令：[`npm run demo`](../README.md)
