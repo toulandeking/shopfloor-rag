@@ -23,7 +23,10 @@ console.log(`model: ${RERANKER_MODEL}`);
 console.log(`query: ${query}`);
 
 const retrievalStartedAt = performance.now();
-const retrieval = await retrieveTopK(query, { topK: 20 });
+const retrieval = await retrieveTopK(query, {
+  topK: 20,
+  strategy: "hybrid",
+});
 console.log(
   `retrieval: ${retrieval.results.length} candidates in ${Math.round(performance.now() - retrievalStartedAt)}ms`,
 );

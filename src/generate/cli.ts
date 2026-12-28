@@ -10,7 +10,7 @@ async function main(): Promise<void> {
 
   if (!question) {
     console.error(
-      'Usage: npm run ask -- [--mode current|history] [--strategy vector|bm25|hybrid] [--tokenizer bigram|jieba] "你的问题"',
+      'Usage: npm run ask -- [--mode current|history] [--strategy vector|bm25|hybrid|hybrid-rerank] [--tokenizer bigram|jieba] "你的问题"',
     );
     process.exitCode = 1;
     return;
@@ -20,7 +20,6 @@ async function main(): Promise<void> {
 
   const startedAt = performance.now();
   const retrieval = await retrieveTopK(question, {
-    topK: 5,
     mode,
     strategy,
     tokenizer,
@@ -34,6 +33,12 @@ async function main(): Promise<void> {
   console.log(`strategy: ${retrieval.strategy}`);
   console.log(`tokenizer: ${retrieval.tokenizer}`);
   console.log(`chunks: ${retrieval.chunkCount}`);
+  console.log(`topK: ${retrieval.topK}`);
+  if (retrieval.rerankModel) {
+    console.log(
+      `rerank_model: ${retrieval.rerankModel} rerank_ms=${Math.round(retrieval.rerankMs ?? 0)} model_load_ms=${Math.round(retrieval.rerankModelLoadMs ?? 0)}`,
+    );
+  }
   console.log(`filter: ${JSON.stringify(retrieval.filter)}`);
   console.log("");
 
@@ -47,9 +52,10 @@ async function main(): Promise<void> {
 
   console.log("sources:");
   for (let index = 0; index < retrieval.results.length; index += 1) {
-    const { chunk, score, sourceId } = retrieval.results[index];
+    const { chunk, score, sourceId, preRerankRank } =
+      retrieval.results[index];
     console.log(
-      `${index + 1}. [${sourceId}] score=${score.toFixed(4)} status=${chunk.status} section=${chunk.section_path.join(" > ")}`,
+      `${index + 1}. [${sourceId}] score=${score.toFixed(4)}${preRerankRank ? ` preRerankRank=${preRerankRank}` : ""} status=${chunk.status} section=${chunk.section_path.join(" > ")}`,
     );
   }
 

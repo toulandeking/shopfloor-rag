@@ -6,7 +6,11 @@ import {
   extractQueryFilters,
   parseAsOfTimestamp,
 } from "../src/retrieve/filters.ts";
-import { parseQuestionArgs } from "../src/retrieve/cli-args.ts";
+import {
+  parseQuestionArgs,
+  parseRetrievalStrategy,
+  parseTopK,
+} from "../src/retrieve/cli-args.ts";
 import { chunkDocuments } from "../src/ingest/chunk.ts";
 import { loadDocuments } from "../src/ingest/load.ts";
 
@@ -143,11 +147,25 @@ describe("question CLI arguments", () => {
     );
   });
 
+  it("accepts the hybrid-rerank strategy", () => {
+    assert.deepEqual(
+      parseQuestionArgs(["--strategy=hybrid-rerank", "扭矩问题"]),
+      { question: "扭矩问题", strategy: "hybrid-rerank" },
+    );
+    assert.equal(parseRetrievalStrategy("hybrid-rerank"), "hybrid-rerank");
+  });
+
   it("rejects an unknown strategy", () => {
     assert.throws(
       () => parseQuestionArgs(["--strategy", "all", "问题"]),
       /Invalid retrieval strategy/,
     );
+  });
+
+  it("parses a positive top-k value", () => {
+    assert.equal(parseTopK("6"), 6);
+    assert.throws(() => parseTopK("0"), /Invalid top-k/);
+    assert.throws(() => parseTopK("five"), /Invalid top-k/);
   });
 
   it("extracts an optional tokenizer", () => {

@@ -13,10 +13,15 @@ import {
   type FilterOptions,
 } from "./filters.ts";
 import { detectQueryMode, type QueryMode } from "./query-mode.ts";
+import { rerankCandidates } from "./rerank.ts";
 import { reciprocalRankFusion } from "./rrf.ts";
 import { bigramTokenizer, type TokenizerName } from "./tokenize.ts";
 
-export type RetrievalStrategy = "vector" | "bm25" | "hybrid";
+export type RetrievalStrategy =
+  | "vector"
+  | "bm25"
+  | "hybrid"
+  | "hybrid-rerank";
 
 export interface RetrievedChunk {
   chunk: Chunk;
@@ -24,6 +29,9 @@ export interface RetrievedChunk {
   sourceId: string;
   vectorRank?: number;
   bm25Rank?: number;
+  rerankScore?: number;
+  preRerankRank?: number;
+  preRerankScore?: number;
 }
 
 export interface RetrievalRun {
@@ -36,8 +44,12 @@ export interface RetrievalRun {
   strategy: RetrievalStrategy;
   tokenizer: string;
   candidateK: number;
+  topK: number;
   vectorCandidateCount: number;
   bm25CandidateCount: number;
+  rerankModel?: string;
+  rerankMs?: number;
+  rerankModelLoadMs?: number;
 }
 
 export interface RetrievalOptions {
@@ -97,13 +109,13 @@ export async function retrieveTopK(
   query: string,
   options: RetrievalOptions = {},
 ): Promise<RetrievalRun> {
-  const topK = options.topK ?? 5;
+  const strategy = options.strategy ?? "hybrid-rerank";
+  const topK = options.topK ?? (strategy === "hybrid-rerank" ? 6 : 5);
   if (topK <= 0) {
     throw new Error(`topK must be positive, got ${topK}`);
   }
 
   const candidateK = Math.max(options.candidateK ?? DEFAULT_CANDIDATE_K, topK);
-  const strategy = options.strategy ?? "hybrid";
   const mode = options.mode ?? detectQueryMode(query);
   const extracted = extractQueryFilters(query);
   const scope: FilterOptions = {
@@ -120,6 +132,9 @@ export async function retrieveTopK(
   let tokenizerName = "none";
   let vectorCandidates: Candidate[] = [];
   let bm25Candidates: Candidate[] = [];
+  let rerankModel: string | undefined;
+  let rerankMs: number | undefined;
+  let rerankModelLoadMs: number | undefined;
 
   if (strategy !== "bm25") {
     const queryVector = await embedQuery(query);
@@ -207,13 +222,29 @@ export async function retrieveTopK(
       [vectorCandidates, bm25Candidates],
       RRF_K,
     );
-    results = fused.slice(0, topK).map((result) => ({
-      chunk: result.item.chunk,
-      score: result.score,
-      sourceId: result.item.sourceId,
-      vectorRank: result.ranks[0],
-      bm25Rank: result.ranks[1],
-    }));
+
+    if (strategy === "hybrid") {
+      results = fused.slice(0, topK).map((result) => ({
+        chunk: result.item.chunk,
+        score: result.score,
+        sourceId: result.item.sourceId,
+        vectorRank: result.ranks[0],
+        bm25Rank: result.ranks[1],
+      }));
+    } else {
+      const preRerank = fused.slice(0, candidateK).map((result) => ({
+        chunk: result.item.chunk,
+        score: result.score,
+        sourceId: result.item.sourceId,
+        vectorRank: result.ranks[0],
+        bm25Rank: result.ranks[1],
+      }));
+      const reranked = await rerankCandidates(query, preRerank, topK);
+      results = reranked.results;
+      rerankModel = reranked.model;
+      rerankMs = reranked.rerankMs;
+      rerankModelLoadMs = reranked.modelLoadMs;
+    }
   }
 
   return {
@@ -226,7 +257,11 @@ export async function retrieveTopK(
     strategy,
     tokenizer: tokenizerName,
     candidateK,
+    topK,
     vectorCandidateCount: vectorCandidates.length,
     bm25CandidateCount: bm25Candidates.length,
+    ...(rerankModel ? { rerankModel } : {}),
+    ...(rerankMs === undefined ? {} : { rerankMs }),
+    ...(rerankModelLoadMs === undefined ? {} : { rerankModelLoadMs }),
   };
 }

@@ -17,12 +17,25 @@ function parseMode(value: string | undefined): QueryMode {
 export function parseRetrievalStrategy(
   value: string | undefined,
 ): RetrievalStrategy {
-  if (value === "vector" || value === "bm25" || value === "hybrid") {
+  if (
+    value === "vector" ||
+    value === "bm25" ||
+    value === "hybrid" ||
+    value === "hybrid-rerank"
+  ) {
     return value;
   }
   throw new Error(
-    `Invalid retrieval strategy "${value ?? ""}" (expected vector, bm25 or hybrid)`,
+    `Invalid retrieval strategy "${value ?? ""}" (expected vector, bm25, hybrid or hybrid-rerank)`,
   );
+}
+
+export function parseTopK(value: string | undefined): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`Invalid top-k "${value ?? ""}" (expected a positive integer)`);
+  }
+  return parsed;
 }
 
 export function parseTokenizer(
