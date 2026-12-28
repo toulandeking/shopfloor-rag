@@ -90,6 +90,13 @@ interface BaselineResult {
 
 const retrievalOnly = process.argv.includes("--retrieval-only");
 const tools = !process.argv.includes("--no-tools");
+const splitIndex = process.argv.indexOf("--split");
+const split = splitIndex === -1 ? "dev" : process.argv[splitIndex + 1];
+if (split !== "dev" && split !== "holdout" && split !== "all") {
+  throw new Error(
+    `Invalid --split value "${split ?? ""}" (expected dev, holdout or all)`,
+  );
+}
 const tagIndex = process.argv.indexOf("--tag");
 const resultTag = tagIndex === -1 ? "m5" : process.argv[tagIndex + 1];
 const strategyIndex = process.argv.indexOf("--strategy");
@@ -126,7 +133,7 @@ const questions = rawQuestions
   .trim()
   .split(/\r?\n/)
   .map((line) => JSON.parse(line) as Question)
-  .filter((question) => question.split === "dev");
+  .filter((question) => split === "all" || question.split === split);
 
 const results: BaselineResult[] = [];
 
@@ -283,9 +290,11 @@ for (const question of questions) {
 }
 
 const resultsDir = path.join(process.cwd(), "eval", "results");
+const splitSuffix =
+  split === "dev" ? "-dev" : split === "holdout" ? "-holdout" : "-all";
 const outputPath = path.join(
   resultsDir,
-  `${resultTag}-dev${retrievalOnly ? "-retrieval" : ""}.jsonl`,
+  `${resultTag}${splitSuffix}${retrievalOnly ? "-retrieval" : ""}.jsonl`,
 );
 await mkdir(resultsDir, { recursive: true });
 await writeFile(

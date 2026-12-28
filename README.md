@@ -2,7 +2,9 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M5 已完成**（2026-12-28）；q009 已通过 `lookup_defect_code` 多跳路径，引用校验 7/7，下一步进入 M6 展示与评测。
+> 当前阶段：**M6 评测与演示材料已完成**（2026-12-28）；待录制 90 秒演示视频并推送最新提交。
+>
+> 最终 10 题：内容答案点 10/10；严格工具契约 1/2（q010 holdout 失败）；引用有效 10/10；生成错误 0。详见[最终评测报告](docs/evaluation-report.md)。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,16 +27,19 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、7 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、1 份最终评测报告、7 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
 - M3 代码：默认 jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF；保留 bigram 对照；
 - M4 代码：本地 BGE reranker、`hybrid-rerank` 策略、RRF top-20 → rerank top-6；
-- M5 代码：只读 CSV 工具（缺陷代码/维修记录）、工具路由与 trace、工具结果驱动的 doc-id 检索、引用校验、无证据守卫。
+- M5 代码：只读 CSV 工具（缺陷代码/维修记录）、工具路由与 trace、工具结果驱动的 doc-id 检索、引用校验、无证据守卫；
+- M6 产物：全量 dev+holdout 评测、失败分析、CLI 演示脚本、90 秒演示提纲。
 
 ## 文档
 
 - [项目任务书](docs/任务书.md)
+- [最终评测报告](docs/evaluation-report.md)
+- [90 秒演示提纲](docs/demo-90s.md)
 - [数据规范](docs/data-spec.md)
 - [RAG 学习笔记 00](docs/notes/00-rag-mental-model.md)
 - [RAG 学习笔记 01：M0 数据划分与评测边界](docs/notes/01-m0-data-and-eval-split.md)
@@ -59,6 +64,8 @@
 - [M3 hybrid top-6 检索对照](eval/results/m3-top6-dev-retrieval.jsonl)
 - [M5 dev 检索与工具结果](eval/results/m5-dev-retrieval.jsonl)
 - [M5 dev 完整生成结果](eval/results/m5-dev.jsonl)
+- [M5 一次重跑出现无效引用的失败样本](eval/results/m5-dev-rerun-invalid-citation.jsonl)
+- [M6 全量 dev+holdout 评测结果](eval/results/m6-all.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -126,9 +133,22 @@
 - [x] M5 dev 完整生成基线（工具合规 1/1；citation validation 7/7；q007 正确拒答）
 - [x] M5 实验记录
 
+## M6 进度
+
+- [x] 全量 10 题 dev+holdout 评测（`m6-all.jsonl`）
+- [x] 失败案例：q010 holdout 工具契约/日期过滤问题
+- [x] 引用覆盖分析：q003 部分 expected section 未引用
+- [x] 非确定性案例：一次 M5 重跑 q005 出现无效引用
+- [x] CLI 演示脚本：`npm run demo`
+- [x] 90 秒演示提纲
+- [x] README 与复现说明
+- [ ] 录制 90 秒演示视频
+- [ ] 推送最新提交
+
 ## 运行
 
 ```powershell
+docker start qdrant
 npm install
 npm run typecheck
 npm run chunks
@@ -144,6 +164,9 @@ npm run eval:dev:retrieval:bm25
 npm run eval:dev:retrieval:bigram
 npm run eval:dev:retrieval:bigram:bm25
 npm run eval:dev
+npm run eval:final:retrieval
+npm run eval:final
+npm run demo
 ```
 
 `npm run ask` 需要 DeepSeek API key。请复制 `.env.example` 为 `.env`（本地已有一个 `.env` 模板），填写：
@@ -154,7 +177,7 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_MODEL=deepseek-flash
 ```
 
-`.env` 已被 Git 忽略，不要提交它，也不要把 key 发到聊天、截图或日志里。当前 DSH 执行环境访问外网受限；真实 API 调用请在能访问 DeepSeek 的普通终端里运行。
+`.env` 已被 Git 忽略，不要提交它，也不要把 key 发到聊天、截图或日志里。真实 API 调用需要一个能访问 DeepSeek 的环境；不同机器的网络条件可能不同。
 
 M2 的 current 模式只检索 active 文档，history 模式才包含 archived；因此 q001 不再默认召回 v1.1，而 q002 仍能拿到历史证据。
 
@@ -168,7 +191,10 @@ npm run spike:bge
 
 ## 下一步
 
-进入 M6：补完整问题集与评测报告、失败案例、极简 UI/演示脚本、README 与复现说明。holdout 3 题继续保持冻结。
+1. 按 [90 秒演示提纲](docs/demo-90s.md) 录制视频；
+2. 将最新提交 push 到 GitHub；
+3. 决定最终 LICENSE（代码 MIT、合成数据 CC BY 4.0 是原计划，尚未正式落文件）；
+4. 后续迭代优先补 `count_repair_records`、日期范围过滤和语义引用校验。
 
 ## 安全
 

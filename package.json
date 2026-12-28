@@ -13,6 +13,8 @@
     "ask": "node src/generate/cli.ts",
     "eval:dev": "node src/eval/run-dev.ts --tag m5",
     "eval:dev:retrieval": "node src/eval/run-dev.ts --retrieval-only --tag m5",
+    "eval:final": "node src/eval/run-dev.ts --tag m6 --split all",
+    "eval:final:retrieval": "node src/eval/run-dev.ts --retrieval-only --tag m6 --split all",
     "eval:dev:m4": "node src/eval/run-dev.ts --tag m4 --no-tools --strategy hybrid-rerank --top-k 6",
     "eval:dev:retrieval:m4": "node src/eval/run-dev.ts --retrieval-only --tag m4 --no-tools --strategy hybrid-rerank --top-k 6",
     "eval:dev:m3": "node src/eval/run-dev.ts --tag m3 --no-tools --strategy hybrid --top-k 5",
@@ -24,7 +26,8 @@
     "eval:dev:retrieval:bigram:bm25": "node src/eval/run-dev.ts --retrieval-only --tag m3-bigram-bm25 --no-tools --strategy bm25 --top-k 5 --tokenizer bigram",
     "eval:dev:bigram": "node src/eval/run-dev.ts --tag m3-bigram --no-tools --strategy hybrid --top-k 5 --tokenizer bigram",
     "spike:bge": "node scripts/bge-spike.ts",
-    "rerank:spike": "node scripts/rerank-spike.ts"
+    "rerank:spike": "node scripts/rerank-spike.ts",
+    "demo": "node scripts/demo.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
