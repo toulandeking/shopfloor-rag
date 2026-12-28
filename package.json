@@ -15,9 +15,9 @@
     "eval:dev:retrieval": "node src/eval/run-dev.ts --retrieval-only --tag m3",
     "eval:dev:retrieval:vector": "node src/eval/run-dev.ts --retrieval-only --tag m3-vector --strategy vector",
     "eval:dev:retrieval:bm25": "node src/eval/run-dev.ts --retrieval-only --tag m3-bm25 --strategy bm25",
-    "eval:dev:retrieval:jieba": "node src/eval/run-dev.ts --retrieval-only --tag m3-jieba --tokenizer jieba",
-    "eval:dev:retrieval:jieba:bm25": "node src/eval/run-dev.ts --retrieval-only --tag m3-jieba-bm25 --strategy bm25 --tokenizer jieba",
-    "eval:dev:jieba": "node src/eval/run-dev.ts --tag m3-jieba --tokenizer jieba",
+    "eval:dev:retrieval:bigram": "node src/eval/run-dev.ts --retrieval-only --tag m3-bigram --tokenizer bigram",
+    "eval:dev:retrieval:bigram:bm25": "node src/eval/run-dev.ts --retrieval-only --tag m3-bigram-bm25 --strategy bm25 --tokenizer bigram",
+    "eval:dev:bigram": "node src/eval/run-dev.ts --tag m3-bigram --tokenizer bigram",
     "spike:bge": "node scripts/bge-spike.ts"
   },
   "dependencies": {

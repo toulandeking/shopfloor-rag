@@ -144,7 +144,7 @@ export async function retrieveTopK(
 
   if (strategy !== "vector") {
     const tokenizer =
-      (options.tokenizer ?? "bigram") === "jieba"
+      (options.tokenizer ?? "jieba") === "jieba"
         ? (await import("./jieba.ts")).jiebaTokenizer
         : bigramTokenizer;
     const corpus = await getBm25Corpus(tokenizer);

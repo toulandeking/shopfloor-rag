@@ -81,7 +81,7 @@ const strategy =
 const tokenizerIndex = process.argv.indexOf("--tokenizer");
 const tokenizer =
   tokenizerIndex === -1
-    ? "bigram"
+    ? "jieba"
     : parseTokenizer(process.argv[tokenizerIndex + 1]);
 
 if (!resultTag || !/^[a-z0-9_-]+$/i.test(resultTag)) {

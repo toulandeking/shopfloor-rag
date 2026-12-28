@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M3 进行中**：bigram 与 jieba 的检索和完整生成对比均已完成；待确认默认 tokenizer 并写 M3 实验记录。
+> 当前阶段：**M3 已完成**（2026-12-28）；M4 尚未开始。默认 tokenizer 已选择 jieba，bigram 结果保留为对照。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,10 +25,10 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、4 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、5 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
-- M3 代码：bigram / jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF。
+- M3 代码：默认 jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF；保留 bigram 对照。
 
 ## 文档
 
@@ -42,13 +42,14 @@
 - [M2 dev 检索结果](eval/results/m2-dev-retrieval.jsonl)
 - [M2 dev 基线结果](eval/results/m2-dev.jsonl)
 - [RAG 学习笔记 03：M2 Qdrant 与版本过滤](docs/notes/03-m2-qdrant-filter.md)
+- [RAG 学习笔记 04：M3 混合检索与 RRF](docs/notes/04-m3-hybrid-retrieval.md)
 - [M3 dev 向量检索结果](eval/results/m3-vector-dev-retrieval.jsonl)
-- [M3 dev BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
-- [M3 dev hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
-- [M3 dev bigram 完整生成结果](eval/results/m3-dev.jsonl)
-- [M3 jieba hybrid 检索结果](eval/results/m3-jieba-dev-retrieval.jsonl)
-- [M3 jieba BM25 检索结果](eval/results/m3-jieba-bm25-dev-retrieval.jsonl)
-- [M3 jieba 完整生成结果](eval/results/m3-jieba-dev.jsonl)
+- [M3 jieba hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
+- [M3 jieba BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
+- [M3 jieba 完整生成结果](eval/results/m3-dev.jsonl)
+- [M3 bigram 完整生成对照](eval/results/m3-bigram-dev.jsonl)
+- [M3 bigram hybrid 检索对照](eval/results/m3-bigram-dev-retrieval.jsonl)
+- [M3 bigram BM25 检索对照](eval/results/m3-bigram-bm25-dev-retrieval.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -89,12 +90,12 @@
 - [x] BM25 索引（进程内）
 - [x] vector / bm25 / hybrid 策略
 - [x] RRF 融合
-- [x] M3 dev 检索基线：vector 5/6、BM25 6/6、hybrid 5/6
-- [x] M3 dev 完整生成基线（bigram，6/7 人工检查通过；q009 预期失败）
+- [x] M3 dev 检索基线：vector 5/6；bigram BM25 6/6、jieba BM25 5/6；bigram/jieba hybrid 均 5/6
+- [x] M3 dev 完整生成基线（jieba 6/7；bigram 对照 6/7；q009 预期失败）
 - [x] jieba tokenizer 与 bigram 检索对比
 - [x] jieba 完整生成基线对比
-- [ ] 选定默认 tokenizer
-- [ ] M3 实验记录
+- [x] 选定默认 tokenizer：jieba
+- [x] M3 实验记录
 
 ## 运行
 
@@ -109,6 +110,8 @@ npm run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少�
 npm run eval:dev:retrieval
 npm run eval:dev:retrieval:vector
 npm run eval:dev:retrieval:bm25
+npm run eval:dev:retrieval:bigram
+npm run eval:dev:retrieval:bigram:bm25
 npm run eval:dev
 ```
 
@@ -134,7 +137,7 @@ npm run spike:bge
 
 ## 下一步
 
-确认默认 tokenizer 后写 M3 实验记录，并准备进入 M4 rerank。holdout 3 题继续保持冻结。
+进入 M4：在混合检索 top-20 候选上加入 rerank，比较 top-6 结果、答案质量和延迟。holdout 3 题继续保持冻结。
 
 ## 安全
 
