@@ -59,6 +59,16 @@ describe("Qdrant retrieval filters", () => {
     assert.ok(serialized.includes('"key":"plant"'));
   });
 
+  it("adds an optional document-id filter", () => {
+    const filter = buildQdrantFilter({
+      mode: "current",
+      docId: "SOP-QA-005",
+    });
+    const serialized = JSON.stringify(filter);
+    assert.ok(serialized.includes('"key":"doc_id"'));
+    assert.ok(serialized.includes('"value":"SOP-QA-005"'));
+  });
+
   it("parses a calendar date as the end of that UTC day", () => {
     assert.equal(
       parseAsOfTimestamp("2026-12-25"),
@@ -114,6 +124,20 @@ describe("BM25 scope matching", () => {
       chunkMatchesScope(currentSopChunk, {
         mode: "current",
         equipmentModel: "OTHER-MODEL",
+      }),
+      false,
+    );
+    assert.equal(
+      chunkMatchesScope(currentSopChunk, {
+        mode: "current",
+        docId: "SOP-EQ-001",
+      }),
+      true,
+    );
+    assert.equal(
+      chunkMatchesScope(currentSopChunk, {
+        mode: "current",
+        docId: "SOP-QA-005",
       }),
       false,
     );

@@ -1,15 +1,18 @@
 import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { prepareQuestion } from "../answer/prepare-question.ts";
+import { validateCitations, isRefusalAnswer } from "../generate/citations.ts";
+import type { CitationValidation } from "../generate/citations.ts";
 import { assertDeepSeekConfigured, generateAnswer } from "../generate/deepseek.ts";
 import {
   parseRetrievalStrategy,
   parseTokenizer,
   parseTopK,
 } from "../retrieve/cli-args.ts";
-import { retrieveTopK } from "../retrieve/search.ts";
 import type { RetrievalRun } from "../retrieve/search.ts";
-import { extractCitedSourceIds, retrievalHitAtK } from "./metrics.ts";
+import type { ToolCallTrace } from "../tools/types.ts";
+import { retrievalHitAtK } from "./metrics.ts";
 
 interface Question {
   id: string;
@@ -65,8 +68,14 @@ interface BaselineResult {
   }>;
   retrievalHitAt5: boolean | null;
   retrievalHitAt6: boolean | null;
+  toolCalls: ToolCallTrace[];
+  toolCompliance: boolean | null;
   answer: string | null;
   citedSourceIds: string[];
+  citationValidation: CitationValidation | null;
+  answerRefusal: boolean | null;
+  citedExpectedSections: string[];
+  missingExpectedSections: string[];
   generationError?: string;
   generationModel?: string;
   usage?: {
@@ -80,8 +89,9 @@ interface BaselineResult {
 }
 
 const retrievalOnly = process.argv.includes("--retrieval-only");
+const tools = !process.argv.includes("--no-tools");
 const tagIndex = process.argv.indexOf("--tag");
-const resultTag = tagIndex === -1 ? "m4" : process.argv[tagIndex + 1];
+const resultTag = tagIndex === -1 ? "m5" : process.argv[tagIndex + 1];
 const strategyIndex = process.argv.indexOf("--strategy");
 const strategy =
   strategyIndex === -1
@@ -122,12 +132,16 @@ const results: BaselineResult[] = [];
 
 for (const question of questions) {
   const retrievalStartedAt = performance.now();
-  const retrieval = await retrieveTopK(question.question, {
+  const prepared = await prepareQuestion(question.question, {
     topK,
     strategy,
     tokenizer,
+    tools,
   });
+  const retrieval = prepared.retrieval;
   const retrievalMs = Math.round(performance.now() - retrievalStartedAt);
+  const toolCalls = prepared.toolCalls;
+  const toolSources = prepared.toolSources;
 
   const retrieved = retrieval.results.map(
     ({
@@ -156,6 +170,10 @@ for (const question of questions) {
 
   let answer: string | null = null;
   let citedSourceIds: string[] = [];
+  let citationValidation: CitationValidation | null = null;
+  let answerRefusal: boolean | null = null;
+  let citedExpectedSections: string[] = [];
+  let missingExpectedSections: string[] = [];
   let generationError: string | undefined;
   let generationModel: string | undefined;
   let usage: BaselineResult["usage"];
@@ -164,16 +182,38 @@ for (const question of questions) {
   if (!retrievalOnly) {
     const generationStartedAt = performance.now();
     try {
-      const generated = await generateAnswer(question.question, retrieval.results);
+      const generated = await generateAnswer(
+        question.question,
+        retrieval.results,
+        toolCalls,
+      );
       answer = generated.answer;
       generationModel = generated.model;
       usage = generated.usage;
-      citedSourceIds = extractCitedSourceIds(generated.answer, retrieval.results);
+      citationValidation = validateCitations(generated.answer, [
+        ...retrieval.results,
+        ...toolSources,
+      ]);
+      citedSourceIds = citationValidation.citedSourceIds;
+      answerRefusal = isRefusalAnswer(generated.answer);
+      citedExpectedSections = question.expected_sections.filter((section) =>
+        citationValidation?.citedSourceIds.includes(section),
+      );
+      missingExpectedSections = question.expected_sections.filter(
+        (section) => !citedExpectedSections.includes(section),
+      );
     } catch (error) {
       generationError = error instanceof Error ? error.message : String(error);
     }
     generationMs = Math.round(performance.now() - generationStartedAt);
   }
+
+  const expectedToolCall = question.tool_name
+    ? toolCalls.find((call) => call.name === question.tool_name)
+    : undefined;
+  const toolCompliance = question.requires_tool
+    ? Boolean(expectedToolCall && expectedToolCall.sources.length > 0)
+    : null;
 
   const result: BaselineResult = {
     id: question.id,
@@ -220,8 +260,14 @@ for (const question of questions) {
             retrieval.results.slice(0, 6),
           )
         : null,
+    toolCalls,
+    toolCompliance,
     answer,
     citedSourceIds,
+    citationValidation,
+    answerRefusal,
+    citedExpectedSections,
+    missingExpectedSections,
     generationError,
     generationModel,
     usage,
@@ -232,7 +278,7 @@ for (const question of questions) {
 
   results.push(result);
   console.log(
-    `${result.id} [${result.type}] mode=${result.queryMode} strategy=${result.strategy} hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} hit@6=${result.retrievalHitAt6 === null ? "n/a" : result.retrievalHitAt6} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
+    `${result.id} [${result.type}] mode=${result.queryMode} strategy=${result.strategy} hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} hit@6=${result.retrievalHitAt6 === null ? "n/a" : result.retrievalHitAt6} tool=${result.toolCompliance === null ? "n/a" : result.toolCompliance} citation=${result.citationValidation === null ? "n/a" : result.citationValidation.valid} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
   );
 }
 
@@ -253,6 +299,12 @@ const hits = evaluable.filter((result) => result.retrievalHitAt5 === true);
 const evaluable6 = results.filter((result) => result.retrievalHitAt6 !== null);
 const hits6 = evaluable6.filter((result) => result.retrievalHitAt6 === true);
 const generationErrors = results.filter((result) => result.generationError);
+const toolRequired = results.filter((result) => result.toolCompliance !== null);
+const toolCompliant = toolRequired.filter((result) => result.toolCompliance === true);
+const fullResults = results.filter((result) => result.citationValidation !== null);
+const invalidCitations = fullResults.flatMap(
+  (result) => result.citationValidation?.invalidCitations ?? [],
+);
 
 console.log("");
 console.log(`dev questions: ${results.length}`);
@@ -260,6 +312,13 @@ console.log(`retrieval hit@5: ${hits.length}/${evaluable.length}`);
 console.log(
   `retrieval hit@6: ${evaluable6.length === 0 ? "n/a" : `${hits6.length}/${evaluable6.length}`}`,
 );
+console.log(
+  `tool compliance: ${toolRequired.length === 0 ? "n/a" : `${toolCompliant.length}/${toolRequired.length}`}`,
+);
+console.log(
+  `citation validation: ${fullResults.length === 0 ? "n/a" : `${fullResults.filter((result) => result.citationValidation?.valid).length}/${fullResults.length} valid`}`,
+);
+console.log(`invalid citations: ${invalidCitations.length}`);
 console.log(`generation errors: ${generationErrors.length}`);
 console.log(`wrote: ${path.relative(process.cwd(), outputPath)}`);
 

@@ -7,6 +7,7 @@ export const DEFAULT_AS_OF = "2026-12-25";
 export interface FilterOptions {
   mode: QueryMode;
   asOf?: string;
+  docId?: string;
   equipmentModel?: string;
   line?: string;
   plant?: string;
@@ -52,6 +53,8 @@ export function chunkMatchesScope(
     }
   }
 
+  if (options.docId && chunk.doc_id !== options.docId) return false;
+
   if (
     options.equipmentModel &&
     chunk.equipment_model !== options.equipmentModel
@@ -75,6 +78,12 @@ export function buildQdrantFilter(options: FilterOptions): Schemas["Filter"] {
     });
   }
 
+  if (options.docId) {
+    must.push({
+      key: "doc_id",
+      match: { value: options.docId },
+    });
+  }
   if (options.equipmentModel) {
     must.push({
       key: "equipment_model",

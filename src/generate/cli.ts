@@ -1,6 +1,7 @@
 import "dotenv/config";
+import { prepareQuestion } from "../answer/prepare-question.ts";
 import { parseQuestionArgs } from "../retrieve/cli-args.ts";
-import { retrieveTopK } from "../retrieve/search.ts";
+import { validateCitations } from "./citations.ts";
 import { assertDeepSeekConfigured, generateAnswer } from "./deepseek.ts";
 
 async function main(): Promise<void> {
@@ -19,11 +20,12 @@ async function main(): Promise<void> {
   assertDeepSeekConfigured();
 
   const startedAt = performance.now();
-  const retrieval = await retrieveTopK(question, {
+  const prepared = await prepareQuestion(question, {
     mode,
     strategy,
     tokenizer,
   });
+  const retrieval = prepared.retrieval;
   const retrievalElapsed = Math.round(performance.now() - startedAt);
 
   console.log(`question: ${question}`);
@@ -40,10 +42,24 @@ async function main(): Promise<void> {
     );
   }
   console.log(`filter: ${JSON.stringify(retrieval.filter)}`);
+  if (prepared.toolCalls.length > 0) {
+    console.log("tool_calls:");
+    for (const call of prepared.toolCalls) {
+      console.log(
+        `- ${call.name} ${JSON.stringify(call.arguments)} sources=${call.sources.map((source) => source.sourceId).join(",") || "none"} duration_ms=${call.durationMs}${call.error ? ` error=${call.error}` : ""}`,
+      );
+    }
+  } else {
+    console.log("tool_calls: none");
+  }
   console.log("");
 
   const generationStartedAt = performance.now();
-  const result = await generateAnswer(question, retrieval.results);
+  const result = await generateAnswer(
+    question,
+    retrieval.results,
+    prepared.toolCalls,
+  );
   const generationElapsed = Math.round(performance.now() - generationStartedAt);
 
   console.log("answer:");
@@ -59,10 +75,22 @@ async function main(): Promise<void> {
     );
   }
 
+  for (const source of prepared.toolSources) {
+    console.log(`- [${source.sourceId}] ${JSON.stringify(source.fields)}`);
+  }
+
+  const citationValidation = validateCitations(result.answer, [
+    ...retrieval.results,
+    ...prepared.toolSources,
+  ]);
+
   console.log("");
   console.log(`retrieval: ${retrievalElapsed}ms`);
   console.log(`generation: ${generationElapsed}ms`);
   console.log(`generation_model: ${result.model}`);
+  console.log(
+    `citation_validation: valid=${citationValidation.valid} cited=${citationValidation.citedSourceIds.join(",") || "none"} invalid=${citationValidation.invalidCitations.join(",") || "none"}`,
+  );
   if (result.usage) {
     console.log(
       `tokens: prompt=${result.usage.promptTokens ?? "?"} completion=${result.usage.completionTokens ?? "?"} total=${result.usage.totalTokens ?? "?"}`,

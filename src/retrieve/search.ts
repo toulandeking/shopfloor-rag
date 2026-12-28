@@ -59,6 +59,7 @@ export interface RetrievalOptions {
   mode?: QueryMode;
   tokenizer?: TokenizerName;
   asOf?: string;
+  docId?: string;
   equipmentModel?: string;
   line?: string;
   plant?: string;
@@ -121,6 +122,7 @@ export async function retrieveTopK(
   const scope: FilterOptions = {
     mode,
     asOf: options.asOf ?? DEFAULT_AS_OF,
+    docId: options.docId,
     equipmentModel: options.equipmentModel ?? extracted.equipmentModel,
     line: options.line ?? extracted.line,
     plant: options.plant,

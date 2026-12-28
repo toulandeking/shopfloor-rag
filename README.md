@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M4 已完成**（2026-12-28）；默认策略为 **jieba hybrid-rerank**。下一步进入 M5 可靠性与工具。
+> 当前阶段：**M5 进行中**（2026-12-28）；已接入只读缺陷代码/维修记录工具、工具路由、doc-id 多跳过滤、引用校验和无证据拒答守卫；待跑 M5 完整生成基线。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -29,7 +29,8 @@
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
 - M3 代码：默认 jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF；保留 bigram 对照；
-- M4 代码：本地 BGE reranker、`hybrid-rerank` 策略、RRF top-20 → rerank top-6。
+- M4 代码：本地 BGE reranker、`hybrid-rerank` 策略、RRF top-20 → rerank top-6；
+- M5 代码：只读 CSV 工具（缺陷代码/维修记录）、工具路由与 trace、工具结果驱动的 doc-id 检索、引用校验、无证据守卫。
 
 ## 文档
 
@@ -55,6 +56,7 @@
 - [M4 dev hybrid-rerank 检索结果](eval/results/m4-dev-retrieval.jsonl)
 - [M4 dev 完整生成结果](eval/results/m4-dev.jsonl)
 - [M3 hybrid top-6 检索对照](eval/results/m3-top6-dev-retrieval.jsonl)
+- [M5 dev 检索与工具结果](eval/results/m5-dev-retrieval.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -111,6 +113,17 @@
 - [x] M4 dev 完整生成基线（答案点 7/7；q009 未调用工具，严格工具合规 6/7；生成错误 0）
 - [x] M4 实验记录
 
+## M5 进度
+
+- [x] 只读工具：`lookup_defect_code`、`lookup_repair_records`
+- [x] 工具路由与工具调用 trace
+- [x] 工具结果驱动的 doc-id 过滤（q009 进入 SOP-QA-005）
+- [x] 引用校验：区分有效引用与未知来源
+- [x] 无证据守卫：没有资料块和工具来源时直接拒答
+- [x] M5 dev 检索基线（hit@5 / hit@6 均为 6/6；q009 tool compliance=true）
+- [ ] M5 dev 完整生成基线
+- [ ] M5 实验记录
+
 ## 运行
 
 ```powershell
@@ -122,6 +135,7 @@ npm test
 npm run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
 npm run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
 npm run eval:dev:retrieval
+npm run eval:dev:retrieval:m4
 npm run eval:dev:retrieval:m3:top6
 npm run eval:dev:retrieval:vector
 npm run eval:dev:retrieval:bm25
@@ -152,7 +166,7 @@ npm run spike:bge
 
 ## 下一步
 
-进入 M5：实现缺陷代码表只读工具和工具路由，补引用校验与拒答。q009 必须走 `lookup_defect_code`，不能继续靠 SOP 示例猜答案。holdout 3 题继续保持冻结。
+运行 `npm run eval:dev` 完成 M5 完整生成基线，检查 q009 的 `lookup_defect_code` trace、`defect_codes.csv#row:D-204` 引用、q007 拒答和 q001/q002 是否保持；然后写 M5 实验记录。holdout 3 题继续保持冻结。
 
 ## 安全
 

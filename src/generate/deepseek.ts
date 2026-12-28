@@ -1,11 +1,13 @@
 import "dotenv/config";
 import OpenAI from "openai";
 import type { RetrievedChunk } from "../retrieve/search.ts";
+import type { ToolCallTrace } from "../tools/types.ts";
 import { buildMessages } from "./prompt.ts";
 
 export interface GenerationResult {
   answer: string;
   model: string;
+  guarded?: boolean;
   usage?: {
     promptTokens?: number;
     completionTokens?: number;
@@ -24,7 +26,18 @@ export function assertDeepSeekConfigured(): void {
 export async function generateAnswer(
   question: string,
   sources: RetrievedChunk[],
+  toolCalls: ToolCallTrace[] = [],
 ): Promise<GenerationResult> {
+  const hasEvidence =
+    sources.length > 0 || toolCalls.some((call) => call.sources.length > 0);
+  if (!hasEvidence) {
+    return {
+      answer: "资料不足，无法回答。",
+      model: "evidence-guard",
+      guarded: true,
+    };
+  }
+
   assertDeepSeekConfigured();
 
   const client = new OpenAI({
@@ -36,7 +49,7 @@ export async function generateAnswer(
   const configuredModel = process.env.DEEPSEEK_MODEL?.trim() || "deepseek-flash";
   const response = await client.chat.completions.create({
     model: configuredModel,
-    messages: buildMessages(question, sources),
+    messages: buildMessages(question, sources, toolCalls),
     temperature: 0,
   });
 
