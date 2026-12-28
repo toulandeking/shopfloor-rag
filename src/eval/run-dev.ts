@@ -2,6 +2,7 @@ import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { assertDeepSeekConfigured, generateAnswer } from "../generate/deepseek.ts";
+import { parseRetrievalStrategy } from "../retrieve/cli-args.ts";
 import { retrieveTopK } from "../retrieve/search.ts";
 import type { RetrievalRun } from "../retrieve/search.ts";
 import { extractCitedSourceIds, retrievalHitAtK } from "./metrics.ts";
@@ -34,6 +35,11 @@ interface BaselineResult {
   difficulty: string;
   mode: "full" | "retrieval-only";
   queryMode: RetrievalRun["mode"];
+  strategy: RetrievalRun["strategy"];
+  tokenizer: string;
+  candidateK: number;
+  vectorCandidateCount: number;
+  bm25CandidateCount: number;
   collection: string;
   retrievalFilter: RetrievalRun["filter"];
   retrieved: Array<{
@@ -43,6 +49,8 @@ interface BaselineResult {
     status: string;
     docKey: string;
     sectionRef: string;
+    vectorRank?: number;
+    bm25Rank?: number;
   }>;
   retrievalHitAt5: boolean | null;
   answer: string | null;
@@ -61,7 +69,12 @@ interface BaselineResult {
 
 const retrievalOnly = process.argv.includes("--retrieval-only");
 const tagIndex = process.argv.indexOf("--tag");
-const resultTag = tagIndex === -1 ? "m2" : process.argv[tagIndex + 1];
+const resultTag = tagIndex === -1 ? "m3" : process.argv[tagIndex + 1];
+const strategyIndex = process.argv.indexOf("--strategy");
+const strategy =
+  strategyIndex === -1
+    ? "hybrid"
+    : parseRetrievalStrategy(process.argv[strategyIndex + 1]);
 
 if (!resultTag || !/^[a-z0-9_-]+$/i.test(resultTag)) {
   throw new Error(`Invalid or missing --tag value: ${resultTag ?? ""}`);
@@ -85,17 +98,24 @@ const results: BaselineResult[] = [];
 
 for (const question of questions) {
   const retrievalStartedAt = performance.now();
-  const retrieval = await retrieveTopK(question.question, { topK: 5 });
+  const retrieval = await retrieveTopK(question.question, {
+    topK: 5,
+    strategy,
+  });
   const retrievalMs = Math.round(performance.now() - retrievalStartedAt);
 
-  const retrieved = retrieval.results.map(({ sourceId, score, chunk }) => ({
-    sourceId,
-    chunkId: chunk.chunk_id,
-    score,
-    status: chunk.status,
-    docKey: chunk.doc_key,
-    sectionRef: chunk.section_ref,
-  }));
+  const retrieved = retrieval.results.map(
+    ({ sourceId, score, chunk, vectorRank, bm25Rank }) => ({
+      sourceId,
+      chunkId: chunk.chunk_id,
+      score,
+      status: chunk.status,
+      docKey: chunk.doc_key,
+      sectionRef: chunk.section_ref,
+      ...(vectorRank ? { vectorRank } : {}),
+      ...(bm25Rank ? { bm25Rank } : {}),
+    }),
+  );
 
   let answer: string | null = null;
   let citedSourceIds: string[] = [];
@@ -131,6 +151,11 @@ for (const question of questions) {
     difficulty: question.difficulty,
     mode: retrievalOnly ? "retrieval-only" : "full",
     queryMode: retrieval.mode,
+    strategy: retrieval.strategy,
+    tokenizer: retrieval.tokenizer,
+    candidateK: retrieval.candidateK,
+    vectorCandidateCount: retrieval.vectorCandidateCount,
+    bm25CandidateCount: retrieval.bm25CandidateCount,
     collection: retrieval.collection,
     retrievalFilter: retrieval.filter,
     retrieved,
@@ -147,7 +172,7 @@ for (const question of questions) {
 
   results.push(result);
   console.log(
-    `${result.id} [${result.type}] mode=${result.queryMode} hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
+    `${result.id} [${result.type}] mode=${result.queryMode} strategy=${result.strategy} hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
   );
 }
 

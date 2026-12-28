@@ -1,31 +1,44 @@
 import { parseQuestionArgs } from "./cli-args.ts";
 import { retrieveTopK } from "./search.ts";
 
-const { question, mode } = parseQuestionArgs(process.argv.slice(2));
+const { question, mode, strategy } = parseQuestionArgs(process.argv.slice(2));
 
 if (!question) {
-  console.error('Usage: npm run retrieve -- [--mode current|history] "你的问题"');
+  console.error(
+    'Usage: npm run retrieve -- [--mode current|history] [--strategy vector|bm25|hybrid] "你的问题"',
+  );
   process.exit(1);
 }
 
 const startedAt = performance.now();
-const retrieval = await retrieveTopK(question, { topK: 5, mode });
+const retrieval = await retrieveTopK(question, { topK: 5, mode, strategy });
 const elapsed = Math.round(performance.now() - startedAt);
 
 console.log(`query: ${question}`);
 console.log(`model: ${retrieval.model}`);
 console.log(`collection: ${retrieval.collection}`);
 console.log(`mode: ${retrieval.mode}`);
+console.log(`strategy: ${retrieval.strategy}`);
+console.log(`tokenizer: ${retrieval.tokenizer}`);
 console.log(`chunks: ${retrieval.chunkCount}`);
+console.log(
+  `candidates: vector=${retrieval.vectorCandidateCount} bm25=${retrieval.bm25CandidateCount}`,
+);
 console.log(`filter: ${JSON.stringify(retrieval.filter)}`);
 console.log("");
 
 for (let index = 0; index < retrieval.results.length; index += 1) {
-  const { chunk, score } = retrieval.results[index];
+  const { chunk, score, vectorRank, bm25Rank } = retrieval.results[index];
   const preview = chunk.text.replace(/\s+/g, " ").slice(0, 180);
   const suffix = chunk.text.length > 180 ? "..." : "";
+  const ranks = [
+    vectorRank ? `vectorRank=${vectorRank}` : "",
+    bm25Rank ? `bm25Rank=${bm25Rank}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   console.log(
-    `${index + 1}. score=${score.toFixed(4)} ${chunk.chunk_id} [${chunk.status}]`,
+    `${index + 1}. score=${score.toFixed(4)} ${chunk.chunk_id} [${chunk.status}]${ranks ? ` ${ranks}` : ""}`,
   );
   console.log(`   ${chunk.section_path.join(" > ")}`);
   console.log(`   ${preview}${suffix}`);

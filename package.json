@@ -6,13 +6,15 @@
   "description": "A learning project for building a RAG assistant over synthetic manufacturing SOPs.",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node tests/ingest.test.ts && node tests/retrieve.test.ts && node tests/generate.test.ts && node tests/generate-api.test.ts && node tests/eval.test.ts && node tests/qdrant.test.ts && node tests/query-mode.test.ts && node tests/filters.test.ts",
+    "test": "node tests/ingest.test.ts && node tests/retrieve.test.ts && node tests/generate.test.ts && node tests/generate-api.test.ts && node tests/eval.test.ts && node tests/qdrant.test.ts && node tests/query-mode.test.ts && node tests/filters.test.ts && node tests/tokenize.test.ts && node tests/bm25.test.ts && node tests/rrf.test.ts",
     "chunks": "node src/ingest/cli.ts",
     "index:build": "node src/index/build.ts",
     "retrieve": "node src/retrieve/cli.ts",
     "ask": "node src/generate/cli.ts",
-    "eval:dev": "node src/eval/run-dev.ts --tag m2",
-    "eval:dev:retrieval": "node src/eval/run-dev.ts --retrieval-only --tag m2",
+    "eval:dev": "node src/eval/run-dev.ts --tag m3",
+    "eval:dev:retrieval": "node src/eval/run-dev.ts --retrieval-only --tag m3",
+    "eval:dev:retrieval:vector": "node src/eval/run-dev.ts --retrieval-only --tag m3-vector --strategy vector",
+    "eval:dev:retrieval:bm25": "node src/eval/run-dev.ts --retrieval-only --tag m3-bm25 --strategy bm25",
     "spike:bge": "node scripts/bge-spike.ts"
   },
   "dependencies": {

@@ -2,10 +2,23 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildQdrantFilter,
+  chunkMatchesScope,
   extractQueryFilters,
   parseAsOfTimestamp,
 } from "../src/retrieve/filters.ts";
 import { parseQuestionArgs } from "../src/retrieve/cli-args.ts";
+import { chunkDocuments } from "../src/ingest/chunk.ts";
+import { loadDocuments } from "../src/ingest/load.ts";
+
+const chunks = chunkDocuments(await loadDocuments());
+const currentSopChunk = chunks.find(
+  (chunk) =>
+    chunk.doc_key === "SOP-EQ-001@v1.2" && chunk.section_ref === "4.3",
+);
+const archivedSopChunk = chunks.find(
+  (chunk) =>
+    chunk.doc_key === "SOP-EQ-001@v1.1" && chunk.section_ref === "4.3",
+);
 
 describe("Qdrant retrieval filters", () => {
   it("adds active status and as-of date to current mode", () => {
@@ -61,6 +74,48 @@ describe("Qdrant retrieval filters", () => {
   });
 });
 
+describe("BM25 scope matching", () => {
+  it("excludes archived chunks in current mode", () => {
+    assert.ok(currentSopChunk);
+    assert.ok(archivedSopChunk);
+    assert.equal(
+      chunkMatchesScope(currentSopChunk, { mode: "current" }),
+      true,
+    );
+    assert.equal(
+      chunkMatchesScope(archivedSopChunk, { mode: "current" }),
+      false,
+    );
+  });
+
+  it("includes archived chunks in history mode", () => {
+    assert.ok(archivedSopChunk);
+    assert.equal(
+      chunkMatchesScope(archivedSopChunk, { mode: "history" }),
+      true,
+    );
+  });
+
+  it("checks optional entity filters", () => {
+    assert.ok(currentSopChunk);
+    assert.equal(
+      chunkMatchesScope(currentSopChunk, {
+        mode: "current",
+        equipmentModel: "SMT-A301",
+        line: "SMT-01",
+      }),
+      true,
+    );
+    assert.equal(
+      chunkMatchesScope(currentSopChunk, {
+        mode: "current",
+        equipmentModel: "OTHER-MODEL",
+      }),
+      false,
+    );
+  });
+});
+
 describe("question CLI arguments", () => {
   it("extracts an optional mode override from the question arguments", () => {
     assert.deepEqual(
@@ -75,5 +130,23 @@ describe("question CLI arguments", () => {
 
   it("rejects an unknown mode", () => {
     assert.throws(() => parseQuestionArgs(["--mode", "all", "问题"]), /Invalid retrieval mode/);
+  });
+
+  it("extracts an optional retrieval strategy", () => {
+    assert.deepEqual(
+      parseQuestionArgs(["--strategy", "bm25", "扭矩问题"]),
+      { question: "扭矩问题", strategy: "bm25" },
+    );
+    assert.deepEqual(
+      parseQuestionArgs(["--strategy=hybrid", "扭矩问题"]),
+      { question: "扭矩问题", strategy: "hybrid" },
+    );
+  });
+
+  it("rejects an unknown strategy", () => {
+    assert.throws(
+      () => parseQuestionArgs(["--strategy", "all", "问题"]),
+      /Invalid retrieval strategy/,
+    );
   });
 });
