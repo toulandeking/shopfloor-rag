@@ -44,6 +44,10 @@ describe("RAG prompt construction", () => {
     assert.equal(messages.length, 2);
     assert.equal(messages[0].role, "system");
     assert.match(messages[0].content, /只能使用用户提供的资料块/);
+    assert.match(
+      messages[0].content,
+      /不要添加资料中没有的否定性限制或额外条件/,
+    );
     assert.equal(messages[1].role, "user");
     assert.ok(messages[1].content.includes("现行扭矩是多少？"));
     assert.ok(messages[1].content.includes("[SOURCE: SOP-EQ-001@v1.2#4.3]"));

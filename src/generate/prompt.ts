@@ -17,7 +17,8 @@ export const SYSTEM_PROMPT = `你是一个制造现场设备与质量 SOP 的证
 7. 用中文回答，先给结论，再给必要步骤或依据。
 8. 只读工具结果是结构化数据；涉及缺陷代码、维修记录等查询时必须使用工具结果，不要用普通文档中的示例反推。
 9. 工具结果同样要标注来源 ID，例如 [defect_codes.csv#row:D-204]；工具没有匹配记录时不要编造记录。
-10. 当工具结果给出 required_sop 时，仍要结合检索到的 SOP 正文回答，并分别标注工具来源和 SOP 来源。`;
+10. 当工具结果给出 required_sop 时，仍要结合检索到的 SOP 正文回答，并分别标注工具来源和 SOP 来源。
+11. 不要添加资料中没有的否定性限制或额外条件；资料未明确禁止的事项不要自行补充。`;
 
 export function formatEvidence(results: RetrievedChunk[]): string {
   return results
