@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M2 进行中**：53 个 chunk 的 BGE 向量已写入本地 Qdrant collection `shopfloor_chunks`，下一步实现 current/history 检索过滤。
+> 当前阶段：**M2 进行中**：Qdrant 检索与 current/history 元数据过滤已实现；M2 dev 完整生成基线待跑。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -27,7 +27,7 @@
 - 10 个初始问题：7 个 dev、3 个 holdout；
 - 1 份项目任务书、1 份数据规范、3 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
-- M2 进展：Qdrant client、`index:build`，53 个点已入库。
+- M2 进展：Qdrant client、`index:build`、current/history 检索过滤；M1 结果保留，M2 检索结果单独输出。
 
 ## 文档
 
@@ -38,6 +38,7 @@
 - [RAG 学习笔记 02：M1 最小 RAG 基线](docs/notes/02-m1-baseline.md)
 - [初始问题集](eval/questions.jsonl)
 - [M1 dev 基线结果](eval/results/m1-dev.jsonl)
+- [M2 dev 检索结果](eval/results/m2-dev-retrieval.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -66,9 +67,10 @@
 - [x] 安装 `@qdrant/js-client-rest` 并连接本地 Qdrant
 - [x] `npm run index:build`：8 篇文档、53 个 chunk、512 维写入 `shopfloor_chunks`
 - [x] 创建 payload 索引：status、doc_id、version、equipment_model、line、effective_ts
-- [ ] current / history 检索与查询模式
-- [ ] Qdrant 检索替换内存 cosine，并保留 M1 结果
-- [ ] M2 dev 基线
+- [x] current / history 检索与查询模式
+- [x] Qdrant 检索替换内存 cosine，并保留 M1 结果
+- [x] M2 dev 检索基线（hit@5 = 5/6）
+- [ ] M2 dev 完整生成基线
 
 ## 运行
 
@@ -94,7 +96,7 @@ DEEPSEEK_MODEL=deepseek-flash
 
 `.env` 已被 Git 忽略，不要提交它，也不要把 key 发到聊天、截图或日志里。当前 DSH 执行环境访问外网受限；真实 API 调用请在能访问 DeepSeek 的普通终端里运行。
 
-M1 检索基线不做版本过滤，因此同一问题可能同时召回 `SOP-EQ-001@v1.1` 和 `v1.2`；这是 M2 要修复的已知问题。
+M2 的 current 模式只检索 active 文档，history 模式才包含 archived；因此 q001 不再默认召回 v1.1，而 q002 仍能拿到历史证据。
 
 首次运行 `npm run spike:bge` 会下载本地 BGE 模型到 `models/`（已被 Git 忽略），需要能访问 Hugging Face 或镜像：
 
@@ -106,7 +108,7 @@ npm run spike:bge
 
 ## 下一步
 
-进入 M2：把检索迁移到 Qdrant，加入 `status` / 版本元数据过滤，默认只取 `active`；版本比较类问题显式取 archived。holdout 3 题继续保持冻结。
+运行 `npm run eval:dev` 完成 M2 dev 完整生成基线，随后写 M2 实验记录。holdout 3 题继续保持冻结。
 
 ## 安全
 

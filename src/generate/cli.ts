@@ -1,12 +1,13 @@
 import "dotenv/config";
+import { parseQuestionArgs } from "../retrieve/cli-args.ts";
 import { retrieveTopK } from "../retrieve/search.ts";
 import { assertDeepSeekConfigured, generateAnswer } from "./deepseek.ts";
 
 async function main(): Promise<void> {
-  const question = process.argv.slice(2).join(" ").trim();
+  const { question, mode } = parseQuestionArgs(process.argv.slice(2));
 
   if (!question) {
-    console.error('Usage: npm run ask -- "你的问题"');
+    console.error('Usage: npm run ask -- [--mode current|history] "你的问题"');
     process.exitCode = 1;
     return;
   }
@@ -14,13 +15,15 @@ async function main(): Promise<void> {
   assertDeepSeekConfigured();
 
   const startedAt = performance.now();
-  const retrieval = await retrieveTopK(question, 5);
+  const retrieval = await retrieveTopK(question, { topK: 5, mode });
   const retrievalElapsed = Math.round(performance.now() - startedAt);
 
   console.log(`question: ${question}`);
   console.log(`model: ${retrieval.model}`);
+  console.log(`collection: ${retrieval.collection}`);
+  console.log(`mode: ${retrieval.mode}`);
   console.log(`chunks: ${retrieval.chunkCount}`);
-  console.log("note: M1 baseline; version/status filtering is not implemented yet.");
+  console.log(`filter: ${JSON.stringify(retrieval.filter)}`);
   console.log("");
 
   const generationStartedAt = performance.now();

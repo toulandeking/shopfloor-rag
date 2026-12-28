@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { chunkDocuments } from "../src/ingest/chunk.ts";
 import { loadDocuments } from "../src/ingest/load.ts";
-import { chunkToPayload, pointIdForChunk } from "../src/qdrant/payload.ts";
+import {
+  chunkToPayload,
+  payloadToChunk,
+  pointIdForChunk,
+} from "../src/qdrant/payload.ts";
 
 const chunks = chunkDocuments(await loadDocuments());
 
@@ -36,5 +40,14 @@ describe("Qdrant payload", () => {
     assert.equal(payload.equipment_model, "SMT-A301");
     assert.equal(payload.line, "SMT-01");
     assert.equal(payload.effective_ts, Date.parse(chunk.effective_date));
+  });
+
+  it("round-trips a chunk through payload", () => {
+    const chunk = chunks[0];
+    assert.ok(chunk);
+    const restored = payloadToChunk(chunkToPayload(chunk));
+    assert.equal(restored.chunk_id, chunk.chunk_id);
+    assert.equal(restored.status, chunk.status);
+    assert.equal(restored.section_ref, chunk.section_ref);
   });
 });

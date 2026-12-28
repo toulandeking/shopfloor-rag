@@ -1,20 +1,23 @@
+import { parseQuestionArgs } from "./cli-args.ts";
 import { retrieveTopK } from "./search.ts";
 
-const query = process.argv.slice(2).join(" ").trim();
+const { question, mode } = parseQuestionArgs(process.argv.slice(2));
 
-if (!query) {
-  console.error('Usage: npm run retrieve -- "你的问题"');
+if (!question) {
+  console.error('Usage: npm run retrieve -- [--mode current|history] "你的问题"');
   process.exit(1);
 }
 
 const startedAt = performance.now();
-const retrieval = await retrieveTopK(query, 5);
+const retrieval = await retrieveTopK(question, { topK: 5, mode });
 const elapsed = Math.round(performance.now() - startedAt);
 
-console.log(`query: ${query}`);
+console.log(`query: ${question}`);
 console.log(`model: ${retrieval.model}`);
+console.log(`collection: ${retrieval.collection}`);
+console.log(`mode: ${retrieval.mode}`);
 console.log(`chunks: ${retrieval.chunkCount}`);
-console.log("note: M1 baseline; status/version filtering is not implemented yet.");
+console.log(`filter: ${JSON.stringify(retrieval.filter)}`);
 console.log("");
 
 for (let index = 0; index < retrieval.results.length; index += 1) {

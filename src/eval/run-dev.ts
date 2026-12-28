@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { assertDeepSeekConfigured, generateAnswer } from "../generate/deepseek.ts";
 import { retrieveTopK } from "../retrieve/search.ts";
+import type { RetrievalRun } from "../retrieve/search.ts";
 import { extractCitedSourceIds, retrievalHitAtK } from "./metrics.ts";
 
 interface Question {
@@ -32,6 +33,9 @@ interface BaselineResult {
   tool_name: string | null;
   difficulty: string;
   mode: "full" | "retrieval-only";
+  queryMode: RetrievalRun["mode"];
+  collection: string;
+  retrievalFilter: RetrievalRun["filter"];
   retrieved: Array<{
     sourceId: string;
     chunkId: string;
@@ -56,6 +60,12 @@ interface BaselineResult {
 }
 
 const retrievalOnly = process.argv.includes("--retrieval-only");
+const tagIndex = process.argv.indexOf("--tag");
+const resultTag = tagIndex === -1 ? "m2" : process.argv[tagIndex + 1];
+
+if (!resultTag || !/^[a-z0-9_-]+$/i.test(resultTag)) {
+  throw new Error(`Invalid or missing --tag value: ${resultTag ?? ""}`);
+}
 
 if (!retrievalOnly) {
   assertDeepSeekConfigured();
@@ -75,7 +85,7 @@ const results: BaselineResult[] = [];
 
 for (const question of questions) {
   const retrievalStartedAt = performance.now();
-  const retrieval = await retrieveTopK(question.question, 5);
+  const retrieval = await retrieveTopK(question.question, { topK: 5 });
   const retrievalMs = Math.round(performance.now() - retrievalStartedAt);
 
   const retrieved = retrieval.results.map(({ sourceId, score, chunk }) => ({
@@ -120,6 +130,9 @@ for (const question of questions) {
     tool_name: question.tool_name,
     difficulty: question.difficulty,
     mode: retrievalOnly ? "retrieval-only" : "full",
+    queryMode: retrieval.mode,
+    collection: retrieval.collection,
+    retrievalFilter: retrieval.filter,
     retrieved,
     retrievalHitAt5: retrievalHitAtK(question.expected_sections, retrieval.results),
     answer,
@@ -134,14 +147,14 @@ for (const question of questions) {
 
   results.push(result);
   console.log(
-    `${result.id} [${result.type}] hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
+    `${result.id} [${result.type}] mode=${result.queryMode} hit@5=${result.retrievalHitAt5 === null ? "n/a" : result.retrievalHitAt5} generated=${result.answer ? "yes" : "no"}${result.generationError ? ` error=${result.generationError}` : ""}`,
   );
 }
 
 const resultsDir = path.join(process.cwd(), "eval", "results");
 const outputPath = path.join(
   resultsDir,
-  retrievalOnly ? "m1-dev-retrieval.jsonl" : "m1-dev.jsonl",
+  `${resultTag}-dev${retrievalOnly ? "-retrieval" : ""}.jsonl`,
 );
 await mkdir(resultsDir, { recursive: true });
 await writeFile(

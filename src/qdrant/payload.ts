@@ -24,3 +24,27 @@ export function chunkToPayload(chunk: Chunk): Record<string, unknown> {
     effective_ts: effectiveTs,
   };
 }
+
+export function payloadToChunk(payload: Record<string, unknown>): Chunk {
+  for (const field of [
+    "chunk_id",
+    "doc_id",
+    "doc_key",
+    "title",
+    "status",
+    "version",
+    "effective_date",
+    "section_ref",
+    "text",
+  ] as const) {
+    if (typeof payload[field] !== "string") {
+      throw new Error(`Qdrant payload is missing string field "${field}"`);
+    }
+  }
+
+  if (!Array.isArray(payload.section_path)) {
+    throw new Error('Qdrant payload is missing array field "section_path"');
+  }
+
+  return payload as unknown as Chunk;
+}
