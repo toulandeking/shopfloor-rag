@@ -14,6 +14,7 @@ import {
 } from "./filters.ts";
 import { detectQueryMode, type QueryMode } from "./query-mode.ts";
 import { reciprocalRankFusion } from "./rrf.ts";
+import { bigramTokenizer, type TokenizerName } from "./tokenize.ts";
 
 export type RetrievalStrategy = "vector" | "bm25" | "hybrid";
 
@@ -44,6 +45,7 @@ export interface RetrievalOptions {
   candidateK?: number;
   strategy?: RetrievalStrategy;
   mode?: QueryMode;
+  tokenizer?: TokenizerName;
   asOf?: string;
   equipmentModel?: string;
   line?: string;
@@ -141,7 +143,11 @@ export async function retrieveTopK(
   }
 
   if (strategy !== "vector") {
-    const corpus = await getBm25Corpus();
+    const tokenizer =
+      (options.tokenizer ?? "bigram") === "jieba"
+        ? (await import("./jieba.ts")).jiebaTokenizer
+        : bigramTokenizer;
+    const corpus = await getBm25Corpus(tokenizer);
     const allowedIds = new Set(
       corpus.chunks
         .filter((chunk) => chunkMatchesScope(chunk, scope))

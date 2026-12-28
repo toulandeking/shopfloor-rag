@@ -1,17 +1,24 @@
 import { parseQuestionArgs } from "./cli-args.ts";
 import { retrieveTopK } from "./search.ts";
 
-const { question, mode, strategy } = parseQuestionArgs(process.argv.slice(2));
+const { question, mode, strategy, tokenizer } = parseQuestionArgs(
+  process.argv.slice(2),
+);
 
 if (!question) {
   console.error(
-    'Usage: npm run retrieve -- [--mode current|history] [--strategy vector|bm25|hybrid] "你的问题"',
+    'Usage: npm run retrieve -- [--mode current|history] [--strategy vector|bm25|hybrid] [--tokenizer bigram|jieba] "你的问题"',
   );
   process.exit(1);
 }
 
 const startedAt = performance.now();
-const retrieval = await retrieveTopK(question, { topK: 5, mode, strategy });
+const retrieval = await retrieveTopK(question, {
+  topK: 5,
+  mode,
+  strategy,
+  tokenizer,
+});
 const elapsed = Math.round(performance.now() - startedAt);
 
 console.log(`query: ${question}`);

@@ -3,18 +3,29 @@ export interface Tokenizer {
   tokenize(text: string): string[];
 }
 
+export type TokenizerName = "bigram" | "jieba";
+
 const TECHNICAL_TOKEN_RE = /[a-z0-9]+(?:[._-][a-z0-9]+)*/gi;
 const CJK_RUN_RE = /[\u3400-\u4dbf\u4e00-\u9fff]+/g;
 
+export function normalizeSearchText(text: string): string {
+  return text.normalize("NFKC").toLowerCase();
+}
+
+export function extractTechnicalTokens(normalized: string): string[] {
+  return [...normalized.matchAll(TECHNICAL_TOKEN_RE)].map((match) => match[0]);
+}
+
+export function removeTechnicalTokens(normalized: string): string {
+  return normalized.replace(TECHNICAL_TOKEN_RE, " ");
+}
+
 function tokenizeBigram(text: string): string[] {
-  const normalized = text.normalize("NFKC").toLowerCase();
-  const tokens: string[] = [];
+  const normalized = normalizeSearchText(text);
+  const tokens = extractTechnicalTokens(normalized);
+  const withoutTechnical = removeTechnicalTokens(normalized);
 
-  for (const match of normalized.matchAll(TECHNICAL_TOKEN_RE)) {
-    tokens.push(match[0]);
-  }
-
-  for (const match of normalized.matchAll(CJK_RUN_RE)) {
+  for (const match of withoutTechnical.matchAll(CJK_RUN_RE)) {
     const run = match[0];
     if (run.length === 1) {
       tokens.push(run);

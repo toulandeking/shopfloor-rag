@@ -2,7 +2,10 @@ import "dotenv/config";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { assertDeepSeekConfigured, generateAnswer } from "../generate/deepseek.ts";
-import { parseRetrievalStrategy } from "../retrieve/cli-args.ts";
+import {
+  parseRetrievalStrategy,
+  parseTokenizer,
+} from "../retrieve/cli-args.ts";
 import { retrieveTopK } from "../retrieve/search.ts";
 import type { RetrievalRun } from "../retrieve/search.ts";
 import { extractCitedSourceIds, retrievalHitAtK } from "./metrics.ts";
@@ -75,6 +78,11 @@ const strategy =
   strategyIndex === -1
     ? "hybrid"
     : parseRetrievalStrategy(process.argv[strategyIndex + 1]);
+const tokenizerIndex = process.argv.indexOf("--tokenizer");
+const tokenizer =
+  tokenizerIndex === -1
+    ? "bigram"
+    : parseTokenizer(process.argv[tokenizerIndex + 1]);
 
 if (!resultTag || !/^[a-z0-9_-]+$/i.test(resultTag)) {
   throw new Error(`Invalid or missing --tag value: ${resultTag ?? ""}`);
@@ -101,6 +109,7 @@ for (const question of questions) {
   const retrieval = await retrieveTopK(question.question, {
     topK: 5,
     strategy,
+    tokenizer,
   });
   const retrievalMs = Math.round(performance.now() - retrievalStartedAt);
 

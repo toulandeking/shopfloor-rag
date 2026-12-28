@@ -149,4 +149,22 @@ describe("question CLI arguments", () => {
       /Invalid retrieval strategy/,
     );
   });
+
+  it("extracts an optional tokenizer", () => {
+    assert.deepEqual(
+      parseQuestionArgs(["--tokenizer", "jieba", "扭矩问题"]),
+      { question: "扭矩问题", tokenizer: "jieba" },
+    );
+    assert.deepEqual(
+      parseQuestionArgs(["--tokenizer=bigram", "扭矩问题"]),
+      { question: "扭矩问题", tokenizer: "bigram" },
+    );
+  });
+
+  it("rejects an unknown tokenizer", () => {
+    assert.throws(
+      () => parseQuestionArgs(["--tokenizer", "other", "问题"]),
+      /Invalid tokenizer/,
+    );
+  });
 });

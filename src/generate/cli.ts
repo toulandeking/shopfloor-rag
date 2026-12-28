@@ -4,11 +4,13 @@ import { retrieveTopK } from "../retrieve/search.ts";
 import { assertDeepSeekConfigured, generateAnswer } from "./deepseek.ts";
 
 async function main(): Promise<void> {
-  const { question, mode, strategy } = parseQuestionArgs(process.argv.slice(2));
+  const { question, mode, strategy, tokenizer } = parseQuestionArgs(
+    process.argv.slice(2),
+  );
 
   if (!question) {
     console.error(
-      'Usage: npm run ask -- [--mode current|history] [--strategy vector|bm25|hybrid] "你的问题"',
+      'Usage: npm run ask -- [--mode current|history] [--strategy vector|bm25|hybrid] [--tokenizer bigram|jieba] "你的问题"',
     );
     process.exitCode = 1;
     return;
@@ -17,7 +19,12 @@ async function main(): Promise<void> {
   assertDeepSeekConfigured();
 
   const startedAt = performance.now();
-  const retrieval = await retrieveTopK(question, { topK: 5, mode, strategy });
+  const retrieval = await retrieveTopK(question, {
+    topK: 5,
+    mode,
+    strategy,
+    tokenizer,
+  });
   const retrievalElapsed = Math.round(performance.now() - startedAt);
 
   console.log(`question: ${question}`);

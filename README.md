@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M3 进行中**：BM25 + Qdrant 向量 + RRF（bigram）已完成并跑完 dev 完整生成基线；待 jieba 分词对比。
+> 当前阶段：**M3 进行中**：bigram 与 jieba 的检索对比已完成；待选定默认 tokenizer 并跑最终 M3 完整生成基线。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -28,7 +28,7 @@
 - 1 份项目任务书、1 份数据规范、4 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
 - M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存；
-- M3 代码：bigram tokenizer、BM25、vector/BM25/hybrid 策略和 RRF。
+- M3 代码：bigram / jieba tokenizer、BM25、vector/BM25/hybrid 策略和 RRF。
 
 ## 文档
 
@@ -46,6 +46,8 @@
 - [M3 dev BM25 检索结果](eval/results/m3-bm25-dev-retrieval.jsonl)
 - [M3 dev hybrid 检索结果](eval/results/m3-dev-retrieval.jsonl)
 - [M3 dev bigram 完整生成结果](eval/results/m3-dev.jsonl)
+- [M3 jieba hybrid 检索结果](eval/results/m3-jieba-dev-retrieval.jsonl)
+- [M3 jieba BM25 检索结果](eval/results/m3-jieba-bm25-dev-retrieval.jsonl)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -87,8 +89,9 @@
 - [x] vector / bm25 / hybrid 策略
 - [x] RRF 融合
 - [x] M3 dev 检索基线：vector 5/6、BM25 6/6、hybrid 5/6
-- [x] M3 dev 完整生成基线（6/7 人工检查通过；q009 预期失败）
-- [ ] jieba tokenizer 对比
+- [x] M3 dev 完整生成基线（bigram，6/7 人工检查通过；q009 预期失败）
+- [x] jieba tokenizer 与 bigram 检索对比
+- [ ] 选定默认 tokenizer 并跑最终 M3 完整生成基线
 - [ ] M3 实验记录
 
 ## 运行
@@ -129,7 +132,7 @@ npm run spike:bge
 
 ## 下一步
 
-下一步做 jieba 与 bigram 的 tokenizer 对照实验；确认默认分词方案后写 M3 实验记录。holdout 3 题继续保持冻结。
+运行 `npm run eval:dev:jieba` 完成 jieba 的完整生成基线；确认最终 tokenizer 后写 M3 实验记录。holdout 3 题继续保持冻结。
 
 ## 安全
 
