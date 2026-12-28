@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M6 评测与演示材料已完成**（2026-12-28）；待录制 90 秒演示视频并推送最新提交。
+> 当前阶段：**M6 评测与演示材料已完成**（2026-12-28）；演示视频暂时不录制，待推送最新提交。
 >
 > 最终 10 题：内容答案点 10/10；严格工具契约 1/2（q010 holdout 失败）；引用有效 10/10；生成错误 0。详见[最终评测报告](docs/evaluation-report.md)。
 >
@@ -142,7 +142,8 @@
 - [x] CLI 演示脚本：`npm run demo`
 - [x] 90 秒演示提纲
 - [x] README 与复现说明
-- [ ] 录制 90 秒演示视频
+- [x] LICENSE：代码 MIT、合成数据与文档 CC BY 4.0
+- [ ] 录制 90 秒演示视频（暂缓）
 - [ ] 推送最新提交
 
 ## 运行
@@ -171,6 +172,30 @@ npm run eval:final
 npm run demo
 ```
 
+常用问答：
+
+```powershell
+# 现行 SOP 问题
+npm run ask -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
+
+# 历史版本问题
+npm run ask -- --mode history "SOP-EQ-001 v1.1 现在是否仍然有效？"
+
+# 工具多跳问题
+npm run ask -- "缺陷代码 D-204 对应哪一份处理 SOP？"
+
+# 只做检索、不调用 DeepSeek、不走工具路由
+npm run retrieve -- "SMT-A301 更换吸嘴时，现行 SOP 要求的扭矩是多少？"
+```
+
+默认配置是：
+
+```text
+jieba + BM25 + Qdrant + RRF top-20 + BGE rerank top-6 + 工具路由
+```
+
+`ask` 默认会生成答案并打印工具 trace、引用校验结果；`retrieve` 只返回证据候选，适合调检索。
+
 `npm run ask` 需要 DeepSeek API key。请复制 `.env.example` 为 `.env`（本地已有一个 `.env` 模板），填写：
 
 ```dotenv
@@ -193,10 +218,9 @@ npm run spike:bge
 
 ## 下一步
 
-1. 按 [90 秒演示提纲](docs/demo-90s.md) 录制视频；
+1. 视频暂时暂缓；演示材料和 [90 秒演示提纲](docs/demo-90s.md) 已保留；
 2. 将最新提交 push 到 GitHub；
-3. 决定最终 LICENSE（代码 MIT、合成数据 CC BY 4.0 是原计划，尚未正式落文件）；
-4. 后续迭代优先补 `count_repair_records`、日期范围过滤和语义引用校验。
+3. 后续迭代优先补 `count_repair_records`、日期范围过滤和语义引用校验。
 
 ## 安全
 
@@ -207,4 +231,7 @@ npm run spike:bge
 
 ## License
 
-待确定。计划代码使用 MIT，合成数据使用 CC BY 4.0，最终以仓库中的正式许可证为准。
+- 源代码（`src/`、`scripts/`、`tests/` 等）：MIT，见 [LICENSE](LICENSE)；
+- 合成数据、问题集、评测结果和文档：CC BY 4.0，见 [LICENSE-DATA](LICENSE-DATA)。
+
+仓库中只有合成数据，不含真实公司、客户、产线或维修记录。

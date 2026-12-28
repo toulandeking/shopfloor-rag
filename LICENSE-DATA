@@ -1,0 +1,27 @@
+Synthetic Data and Documentation License (CC BY 4.0)
+
+Copyright (c) 2026 shopfloor-rag contributors
+
+The synthetic data in this repository, including files under:
+
+- data/
+- eval/questions.jsonl
+- eval/results/
+
+and the project documentation under:
+
+- README.md
+- docs/
+
+is licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0).
+
+You are free to share and adapt this material for any purpose, including
+commercially, provided you give appropriate credit, provide a link to the
+license, and indicate if changes were made.
+
+License text and attribution details:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+This repository contains synthetic data only. It does not contain real
+company, customer, production, maintenance, or quality records.
