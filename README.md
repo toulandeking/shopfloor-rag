@@ -2,7 +2,7 @@
 
 制造现场 SOP 证据助手 —— 个人 RAG 学习项目。
 
-> 当前阶段：**M2 进行中**：Qdrant 检索与 current/history 元数据过滤已实现；M2 dev 完整生成基线待跑。
+> 当前阶段：**M2 已完成**（2026-12-28）；M3 尚未开始。Qdrant 持久化索引、current/history 过滤和 M2 dev 基线均已跑通。
 >
 > 仓库中的工厂、产线、设备、SOP、缺陷代码和维修记录均为**合成数据**，仅用于 RAG 学习与评测，不用于真实生产、维修、质量或安全决策。
 
@@ -25,9 +25,9 @@
 - 8 份合成文档：设备手册、SOP、变更通知、FAQ、培训手册；
 - 2 张结构化表：缺陷代码表、维修记录表；
 - 10 个初始问题：7 个 dev、3 个 holdout；
-- 1 份项目任务书、1 份数据规范、3 篇学习笔记；
+- 1 份项目任务书、1 份数据规范、4 篇学习笔记；
 - M1 代码：TypeScript 骨架、frontmatter 解析、标题感知切分、ingest 测试、本地 BGE embedding、内存 cosine 检索、证据上下文、DeepSeek 客户端、`ask` CLI 和 dev 基线 runner；
-- M2 进展：Qdrant client、`index:build`、current/history 检索过滤；M1 结果保留，M2 检索结果单独输出。
+- M2 代码：Qdrant client、`index:build`、current/history 检索过滤、Qdrant 检索替换内存 cosine；结果与 M1 分开保存。
 
 ## 文档
 
@@ -39,6 +39,8 @@
 - [初始问题集](eval/questions.jsonl)
 - [M1 dev 基线结果](eval/results/m1-dev.jsonl)
 - [M2 dev 检索结果](eval/results/m2-dev-retrieval.jsonl)
+- [M2 dev 基线结果](eval/results/m2-dev.jsonl)
+- [RAG 学习笔记 03：M2 Qdrant 与版本过滤](docs/notes/03-m2-qdrant-filter.md)
 - [WSL / Docker / Qdrant 常用命令](docs/WSL_Docker_Qdrant_常用命令.txt)
 
 ## 数据说明
@@ -70,7 +72,8 @@
 - [x] current / history 检索与查询模式
 - [x] Qdrant 检索替换内存 cosine，并保留 M1 结果
 - [x] M2 dev 检索基线（hit@5 = 5/6）
-- [ ] M2 dev 完整生成基线
+- [x] M2 dev 完整生成基线（6/7 人工检查通过；q009 预期失败）
+- [x] M2 实验记录
 
 ## 运行
 
@@ -108,7 +111,7 @@ npm run spike:bge
 
 ## 下一步
 
-运行 `npm run eval:dev` 完成 M2 dev 完整生成基线，随后写 M2 实验记录。holdout 3 题继续保持冻结。
+进入 M3：在 Qdrant 过滤基础上加入 BM25 和 RRF 混合检索，并对比 M2 与 M3 的 dev 检索结果。holdout 3 题继续保持冻结。
 
 ## 安全
 
